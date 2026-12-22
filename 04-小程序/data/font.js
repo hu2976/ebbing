@@ -6,10 +6,16 @@ const PARTS = [
   ['400', () => require.async('../font0/index.js')],
   ['700', () => require.async('../font1/index.js')],
 ];
+/* 食物名的书法字「FD」（龙藏体）。只有两百来个字，不到 200KB，直接放主包里，一打开就装，
+   首页那两个大字不用等分包。 */
+const FOOD = require('./font-food.js');
 let started = false;
 function load() {
   if (started || typeof require.async !== 'function' || !wx.loadFontFace) return;
   started = true;
+  wx.loadFontFace({ global: true, family: 'FD', scopes: ['webview'],
+    source: 'url("data:font/ttf;base64,' + FOOD + '")',
+    fail: (e) => console.warn('[font] 食物名字体没装上', e && e.errMsg) });
   PARTS.forEach(([weight, get]) => {
     get().then((b64) => wx.loadFontFace({
       global: true, family: 'TC', scopes: ['webview'],

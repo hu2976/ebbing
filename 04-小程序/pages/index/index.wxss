@@ -2367,3 +2367,10 @@ page, .view{
 /* 这款字的汉字比系统黑体宽两成（等宽字体，汉字占 1.2 个字宽），不收字距的话原来一行的会折成两行 */
 .view{ letter-spacing: -.09em; }
 .s-box, .pr-say, .s-h, .s-bbig, .s-q, .s-food, .pr-title{ letter-spacing: -.09em; }
+
+/* 食物名用书法字「FD」（龙藏体，她挑的）：首页那两个大字、滋味卡屏的名字。别的字都是 TC。
+   书法字笔画细，所以不加粗、字号放大一档；字距回到 0（上面给 TC 收的负字距对它太挤）。 */
+.s-food, .pname{ font-family: "FD", "TC", -apple-system, "PingFang SC", sans-serif; font-weight: 400; letter-spacing: 0; }
+.s-food{ font-size: 168rpx; line-height: 1.1; }
+.s-food.n3{ font-size: 138rpx; }
+.pname{ font-size: 92rpx; }
