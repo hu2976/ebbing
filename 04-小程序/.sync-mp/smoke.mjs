@@ -23,6 +23,9 @@ globalThis.wx = {
   getSystemInfoSync: () => ({ statusBarHeight: 54, pixelRatio: 2 }),
   createSelectorQuery: () => ({ in: () => ({ select: () => ({ fields: () => ({ exec: () => {} }) }) }) }),
   pageScrollTo: () => {}, createOffscreenCanvas: () => null,
+  /* 罐子现在不走 canvas 了，startJar 会一路跑到重力感应这几个接口 */
+  onAccelerometerChange: () => {}, offAccelerometerChange: () => {}, startAccelerometer: () => {}, stopAccelerometer: () => {},
+  vibrateShort: () => {}, setKeepScreenOn: () => {},
 };
 let page = null;
 globalThis.Page = (o) => { page = o; };

@@ -1,4 +1,7 @@
 <!-- 用 view 而不是 button：原型的按钮样式全是自定义的，小程序 button 的默认样式很难压干净 -->
+<!-- 接手机返回键用的：非根屏时显示（看不见、不占地方），用户按返回 → 它收起 → pcLeave 退一屏 -->
+<page-container show="{{pc}}" overlay="{{false}}" duration="{{0}}" z-index="{{-1}}"
+                custom-style="background:transparent;height:0;" bind:afterleave="pcLeave"></page-container>
 <view class="view {{dir}}{{seq}} s-{{sid}}" style="padding-top:{{topPad}}px">
 
   <!-- 潮水是环境不是插图：铺屏底、不占文档流、不接手势。三态见 index.js 的 TIDE -->
@@ -240,7 +243,10 @@
         <view class="neck"></view>
         <view class="glass">
           <!-- 珠子在 canvas 里。重力和"跟着手机晃"要每帧解位置，DOM 做不到 -->
-          <canvas type="2d" id="jarcv" class="jarcv" bindtouchstart="tapJar"></canvas>
+          <view class="jballs">
+            <view wx:for="{{jb}}" wx:key="k" class="jball" data-day="{{item.day}}" bindtap="tapBall"
+                  style="width:{{jd}}px;height:{{jd}}px;background:{{item.bg}};box-shadow:{{item.sh}};{{jpos[index]}}"></view>
+          </view>
           <!-- 玻璃在珠子前面 -->
           <view class="gloss"></view>
         </view>

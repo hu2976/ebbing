@@ -387,7 +387,11 @@ Page({
        发一条消息晃一下更晕。屏号一样就一律不播位移，不用去改那 15 个调用点。 */
     const dir = (this._drawn === this.cur) ? 's' : (this.dir || 'f');
     this._drawn = this.cur;
-    this.setData({ blocks, root: !!s.root, pick: null, slipOpen: false, star: null,
+    /* 手机自带的返回键：非根屏时放一个看不见的 page-container 接住它（见 pcLeave）。
+       回到根屏要把它收起来，那一下的 leave 是我们自己触发的，不算用户按返回。 */
+    if (s.root && this.data.pc) this._pcSelf = true;
+    if (!s.root) this._pcSelf = false;   // 万一那次 leave 没来，别把下一次真的返回吞掉
+    this.setData({ blocks, root: !!s.root, pc: !s.root, pick: null, slipOpen: false, star: null,
                    seq: this.data.seq ? 0 : 1, dir, backLabel,
                    tideMode, fold, foldLabel, moreOpen: false, sid: this.cur }, () => {
       if (tideMode) this.startTide(tideMode);
@@ -764,6 +768,12 @@ Page({
     return backTo === 'home' ? '今天' : '开头';
   },
 
+  /* 用户按了手机的返回键（或侧滑返回）。page-container 自己已经收起来了，
+     先把 pc 置回 false 再退一屏——draw() 会按新屏是不是根屏重新决定要不要再放一个。 */
+  pcLeave() {
+    if (this._pcSelf) { this._pcSelf = false; return; }
+    this.setData({ pc: false }, () => this.back());
+  },
   back() {
     const s = D.SCREENS[this.cur];
     this.dir = 'b';                 /* 这一屏从左边滑进来，读作"退回来的" */
@@ -880,103 +890,59 @@ Page({
         重力和晃动不是视觉效果，是每帧的状态。 */
   startJar() {
     this.stopJar();
-    wx.createSelectorQuery().in(this).select('#jarcv')
-      .fields({ node: true, size: true }).exec((res) => {
-        if (!res || !res[0] || !res[0].node) return;
-        const cv = res[0].node;
-        const W = res[0].width || JAR, H = res[0].height || JAR;
-        const dpr = Math.min(2, wx.getSystemInfoSync().pixelRatio || 1);
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        const g = cv.getContext('2d');
-
-        const days = LOGD.balls(D.HUE);
-        /* 罐子内壁半径。WXSS 里 .glass 是 250×250、下半是半圆，所以内壁≈125−壁厚。
-           上一版沿用几何堆叠时代的 −14，于是整堆珠子浮在罐底上方 28px。 */
-        const R = Math.min(W, H) / 2 - 5;
-        const d = JAR_.fitD(days.length, R);
-        const r = d / 2;
-        const saved = LOGD.jarPos();
-
-        /* 有存过位置的珠子直接回到原处；没存过的（今天新记的、第一次打开的）
-           从罐口落进去。
-
-           ⚠️ 出生点必须在**罐内**。上一版写的是 y = −R − d（罐口上方，罐子外面），
-              于是容器约束在第 0 帧就把它瞬移到内壁——挪了 44px，
-              而速度是 (x − px) / dt 回写的，44px 被当成一帧走完 → vy = 3406，
-              是自然下落速度的四倍。珠子是被**弹射**进去的，不是掉进去的。
-              她的原话：「情绪玻璃珠清脆的掉进去，不要弹射进去」。
-              出生点挪进内壁之后实测反弹帧数 = 0：位置约束松弛本身就是完全非弹性的，
-              落地"嗒"一下就停，不需要再调阻尼。 */
-        const top = -(R - d / 2) + 1;
-        const all = days.map((it, i) => {
-          const p = saved[it.key];
-          const known = Array.isArray(p) && i !== this.newball;
-          return {
-            day: it.day, key: it.key, hue: it.hue, unity: it.unity, words: it.words, i,
-            x: known ? p[0] * R : (JAR_.rnd(i, 21) - 0.5) * R * 0.34,
-            y: known ? p[1] * R : top,
-            vx: 0, vy: 0,
-            newOne: i === this.newball,        // 只有这一颗落地时震一下
-            wait: known ? 0 : 1,
-          };
-        });
-        /* 已经有位置的先全部就位，没位置的排队从瓶口进 */
-        const live = all.filter((x) => !x.wait);
-        const queue = all.filter((x) => x.wait);
-
-        this.jar = { cv, g, W, H, dpr, R, r, d, all, live, queue, next: 0, gx: 0, gy: G_ACC };
-        this.jarTapMap = all;
-        this.startTilt();
-        const frame = () => {
-          const j = this.jar;
-          if (!j) return;
-          /* 排队入罐：一颗一颗放，落进去要有先后，不然是"一团出现"。
-             出生点被占着就等下一帧——硬放会和已有的珠子重叠，
-             而松弛会在一帧之内把重叠推开，那就又是弹射。 */
-          j.next -= 1 / 60;
-          if (j.queue.length && j.next <= 0) {
-            const q = j.queue[0];
-            const gap = (j.d * 1.06) ** 2;
-            if (j.live.every((o) => (o.x - q.x) ** 2 + (o.y - q.y) ** 2 > gap)) {
-              j.live.push(j.queue.shift());
-              j.next = 0.24;
-            }
-          }
-          JAR_.step(j.live, j.r, j.R, j.gx, j.gy, 1 / 60);
-          /* 「清脆」在手机上有一半是触觉：屏幕只能做到"停得干脆"，剩下那一半只有马达能给。
-             只给新记那一颗——第一次打开是十几颗一起落，十几下震动是骚扰。
-             判据是"速度从峰值掉下来"，不是"到底了"：它可能停在别的珠子上面。 */
-          for (const q of j.live) {
-            if (!q.newOne || q.rang) continue;
-            const sp = Math.hypot(q.vx, q.vy);
-            q.peak = Math.max(q.peak || 0, sp);
-            if (q.peak > 300 && sp < q.peak * 0.25) {
-              q.rang = true;
-              wx.vibrateShort({ type: 'light', fail: () => {} });
-            }
-          }
-          const gg = j.g;
-          /* 珠子直接画在主画布上。画一颗要六层渐变，所以只有东西动了才重画：
-             全都停稳以后这一帧跳过，手机不用一直满帧画一罐不动的珠子。 */
-          let moved = j.live.length !== j.drawn;
-          for (const q of j.live) if (Math.abs(q.x - (q.dx || 0)) + Math.abs(q.y - (q.dy || 0)) > 0.3) moved = true;
-          if (moved) {
-            gg.setTransform(j.dpr, 0, 0, j.dpr, 0, 0);
-            gg.clearRect(0, 0, j.W, j.H);
-            const half = j.d * 0.9;          // paint 占 d + 2·0.4d 见方，一半是 0.9d
-            for (const q of j.live) {
-              gg.save();
-              gg.translate(j.W / 2 + q.x - half, j.H / 2 + q.y - half);
-              JAR_.paint(gg, j.d, q.hue, q.i, q.unity);
-              gg.restore();
-              q.dx = q.x; q.dy = q.y;
-            }
-            j.drawn = j.live.length;
-          }
-          this._jarRaf = j.cv.requestAnimationFrame(frame);
-        };
-        frame();
-      });
+    /* 罐子是 250×250 px（wxss 的 .glass，和 jar.js 的 JAR 同一把尺子），不用去量节点。
+       珠子是一个个 view：样子用 CSS 渐变（JAR_.css），位置每一拍由物理算出来打进 jpos。 */
+    const W = JAR, H = JAR;
+    const days = LOGD.balls(D.HUE);
+    const R = Math.min(W, H) / 2 - 5;
+    const d = JAR_.fitD(days.length, R);
+    const r = d / 2;
+    const saved = LOGD.jarPos();
+    /* 没存过位置的（刚记的）从罐口落进去。出生点必须在罐内，否则第 0 帧会被弹射。 */
+    const top = -(R - d / 2) + 1;
+    const all = days.map((it, i) => {
+      const p = saved[it.key];
+      const known = Array.isArray(p) && i !== this.newball;
+      const c = JAR_.css(d, it.hue, i, it.unity);
+      return {
+        day: it.day, key: it.key, hue: it.hue, i, bg: c.bg, sh: c.sh,
+        x: known ? p[0] * R : (JAR_.rnd(i, 21) - 0.5) * R * 0.34,
+        y: known ? p[1] * R : top,
+        vx: 0, vy: 0, newOne: i === this.newball, wait: known ? 0 : 1,
+      };
+    });
+    const live = all.filter((x) => !x.wait);
+    const queue = all.filter((x) => x.wait);
+    const j = this.jar = { W, H, R, r, d, all, live, queue, next: 0, gx: 0, gy: G_ACC };
+    const pos = (q) => q.wait && !j.live.includes(q) ? 'display:none'
+      : `transform:translate3d(${(W / 2 + q.x - r).toFixed(1)}px,${(H / 2 + q.y - r).toFixed(1)}px,0)`;
+    this.setData({ jd: d, jb: all.map((q) => ({ k: q.key, day: q.day, bg: q.bg, sh: q.sh })), jpos: all.map(pos) });
+    this.startTilt();
+    /* 一拍 33ms，物理走两小步（各 1/60 秒）。珠子都停稳就不再 setData。 */
+    this._jarT = setInterval(() => {
+      if (!this.jar) return;
+      for (let k = 0; k < 2; k++) {
+        j.next -= 1 / 60;
+        if (j.queue.length && j.next <= 0) {
+          const q = j.queue[0], gap = (j.d * 1.06) ** 2;
+          if (j.live.every((o) => (o.x - q.x) ** 2 + (o.y - q.y) ** 2 > gap)) { j.live.push(j.queue.shift()); j.next = 0.24; }
+        }
+        JAR_.step(j.live, j.r, j.R, j.gx, j.gy, 1 / 60);
+      }
+      /* 新记的那颗落地时轻震一下：「清脆」有一半是触觉 */
+      for (const q of j.live) {
+        if (!q.newOne || q.rang) continue;
+        const sp = Math.hypot(q.vx, q.vy);
+        q.peak = Math.max(q.peak || 0, sp);
+        if (q.peak > 300 && sp < q.peak * 0.25) { q.rang = true; wx.vibrateShort({ type: 'light', fail: () => {} }); }
+      }
+      let moved = j.live.length !== j.drawn;
+      for (const q of j.live) if (Math.abs(q.x - (q.dx || 0)) + Math.abs(q.y - (q.dy || 0)) > 0.3) moved = true;
+      if (!moved) return;
+      for (const q of j.live) { q.dx = q.x; q.dy = q.y; }
+      j.drawn = j.live.length;
+      this.setData({ jpos: all.map(pos) });
+    }, 33);
   },
   /* 跟着手机晃。重力方向每帧可能变，所以只更新 gx/gy，物理照跑。 */
   startTilt() {
@@ -995,8 +961,7 @@ Page({
     wx.startAccelerometer({ interval: 'ui', fail: () => { /* 没有传感器就只剩向下的重力 */ } });
   },
   stopJar() {
-    if (this._jarRaf && this.jar && this.jar.cv) this.jar.cv.cancelAnimationFrame(this._jarRaf);
-    this._jarRaf = null;
+    if (this._jarT) { clearInterval(this._jarT); this._jarT = 0; }
     if (this._tilt) { wx.offAccelerometerChange(this._tilt); wx.stopAccelerometer({ fail: () => {} }); this._tilt = null; }
     this.saveJar();
     this.jar = null;
@@ -1013,18 +978,7 @@ Page({
   /* 点罐子：canvas 上没有节点可以绑，所以自己按距离命中。
      touchstart 给的 x/y 是相对 canvas 的 CSS 像素。
      命中半径放宽到 1.35r —— 珠子最小的时候只有 9px，按实际半径点不到。 */
-  tapJar(e) {
-    const j = this.jar;
-    const t = e.touches && e.touches[0];
-    if (!j || !t) return;
-    const px = t.x - j.W / 2, py = t.y - j.H / 2;
-    let hit = null, best = (j.r * 1.35) ** 2;
-    for (const q of j.live) {
-      const dd = (q.x - px) ** 2 + (q.y - py) ** 2;
-      if (dd < best) { best = dd; hit = q; }
-    }
-    if (hit) this.showDay(hit.day);
-  },
+  tapBall(e) { this.showDay(e.currentTarget.dataset.day); },
   /* 点一颗球 → 那一天。先只给主题词一个词，别的都不给。
      原来是直接把当天所有词摊开成一行（'踏实 · 满足 · 香'），那读起来是一条流水账，
      而且一颗球点开就糊一屏历史，回顾就变成了对账。

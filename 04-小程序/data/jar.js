@@ -242,4 +242,23 @@ function skyLayout(days) {
   });
 }
 
-module.exports = { JAR, rnd, pile, fitD, layers, step, paint, skyLayout };
+/* css：同一颗珠子的 CSS 版，给小程序真机用。
+   2026-12-22 第三次改罐子的画法：canvas 在她的安卓机上先是整罐不出、再是一块糊方块、再是又不出，
+   三轮都是我在电脑上看着好好的。CSS 渐变是各家 WebView 最不出岔子的东西，所以真机上珠子改成
+   一个个 view，位置由物理算、样子由这里给；paint 留给 shot.mjs 截图用。层次和 paint 一一对应。 */
+function css(d, h0, i, unity) {
+  const { L1, L2, L3, S1, S2, S3 } = layers(h0, i, unity);
+  const h = Math.round(h0), r = d / 2, px = (k) => (r * k).toFixed(1) + 'px';
+  const s1 = S1.toFixed(0), s2 = S2.toFixed(0), s3 = S3.toFixed(0);
+  const bg = [
+    `radial-gradient(circle ${px(0.22)} at 29% 24%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.34) 42%, rgba(255,255,255,.05) 80%, rgba(255,255,255,0) 100%)`,
+    `radial-gradient(circle ${px(1.05)} at 45% 32%, rgba(201,160,99,.11) 0%, rgba(201,160,99,.03) 62%, rgba(201,160,99,0) 100%)`,
+    `radial-gradient(circle ${px(1)} at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 66%, rgba(0,0,0,.26) 88%, rgba(0,0,0,.52) 97%, rgba(0,0,0,.62) 100%)`,
+    `radial-gradient(circle ${px(0.34)} at 59% 76%, hsla(${h},${(S1 + 14).toFixed(0)}%,${Math.min(92, L1 + 16)}%,.78) 0%, hsla(${h},${s1}%,${L1}%,.22) 45%, hsla(${h},${s1}%,${L1}%,0) 100%)`,
+    `radial-gradient(circle ${px(1.16)} at 40% 36%, hsla(${h},${s1}%,${Math.min(88, L1 + 10)}%,.62) 0%, hsla(${h},${s2}%,${L2}%,.78) 46%, hsla(${h},${s3}%,${L3}%,.94) 86%, hsla(${h},${s3}%,${L3 - 10}%,.98) 100%)`,
+  ].join(',');
+  const gs = Math.min(88, S1 + 18).toFixed(0);
+  return { bg, sh: `0 0 ${(d * 0.42).toFixed(1)}px hsla(${h},${gs}%,70%,.42)` };
+}
+
+module.exports = { JAR, rnd, pile, fitD, layers, step, paint, css, skyLayout };

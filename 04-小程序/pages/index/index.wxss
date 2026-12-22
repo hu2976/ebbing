@@ -28,9 +28,9 @@
    上一版标题是 72rpx 宋体 300 字重，那是"跟恐怖片一样"的主因。 */
 /* 下边距归 0，理由同 .s-ti：flex 里不折叠，而下一块（.s-p 20rpx）本来
    就是折叠后说了算的那个值。entry 的 .s-h 例外——它下面跟的是空档，没得折叠。 */
-.s-h{ font-family:var(--disp); font-size:50rpx; font-weight:600; line-height:1.3;
+.s-h{ font-family:var(--disp); font-size:50rpx; font-weight: 700; line-height:1.3;
       letter-spacing:0; margin:16rpx 0 0; display:block; }
-.s-h2{ font-family:var(--disp); font-size:40rpx; font-weight:600; line-height:1.5;
+.s-h2{ font-family:var(--disp); font-size:40rpx; font-weight: 700; line-height:1.5;
        margin:26rpx 0 0; display:block; }
 /* 38→32rpx：654rpx 宽里每行从 17 字变 20 字，「很/烫」这类拆词明显减少，
    home 那段 60 字的描述从 4 行变 3 行。16.6px 是中文正文的标准舒适区。
@@ -218,7 +218,7 @@
          border:1px solid var(--hair2); }
 .c3dot{ position:absolute; left:22rpx; top:34rpx; width:10rpx; height:10rpx;
         border-radius:50%; background:var(--brass); opacity:.7; }
-.c3t{ display:block; font-family:var(--disp); font-size:34rpx; font-weight:600;
+.c3t{ display:block; font-family:var(--disp); font-size:34rpx; font-weight: 700;
       color:var(--paper); line-height:1.45; }
 .c3p{ display:block; margin-top:10rpx; font-size:31rpx; line-height:1.78;
       color:var(--paper2); text-align:justify; }
@@ -1129,10 +1129,10 @@
    「装作没看/见」。降一档能让绝大多数标题回到一行，一行就不存在断行问题。
    48 和正文 30 仍差 60%，层次没丢。 */
 .s-h{
-  font-family: var(--disp); font-size: 48rpx; font-weight: 600;
+  font-family: var(--disp); font-size: 48rpx; font-weight: 700;
   line-height: 1.3; margin: 44rpx 0 14rpx;
 }
-.s-h2{ font-size: 38rpx; font-weight: 600; line-height: 1.4; margin: 50rpx 0 16rpx; }
+.s-h2{ font-size: 38rpx; font-weight: 700; line-height: 1.4; margin: 50rpx 0 16rpx; }
 .s-p{ font-size: 30rpx; line-height: 1.9; color: var(--paper2); margin-top: 24rpx;
       text-align: left; }
 .s-p.same{ margin-top: 16rpx; }        /* 连续正文是一组，组内要紧 */
@@ -1189,7 +1189,7 @@
   display: inline-flex; align-self: flex-start; align-items: center;
   border: none; border-radius: 0; background: none;
   min-height: 0; padding: 4rpx 22rpx 16rpx 12rpx; margin: 24rpx 0 0 -12rpx;
-  font-family: var(--disp); font-size: 48rpx; font-weight: 600;
+  font-family: var(--disp); font-size: 48rpx; font-weight: 700;
   color: var(--paper); position: relative;
 }
 .s-b.big::before, .s-b.gatego::before{
@@ -1451,7 +1451,7 @@
    要衬线，就地写字族，不为一处去动设计画布。 */
 .pname{
   font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  font-size: 58rpx; font-weight: 600; line-height: 1.25; letter-spacing: .06em;
+  font-size: 58rpx; font-weight: 700; line-height: 1.25; letter-spacing: .06em;
   color: #2E2418; text-align: center; display: block; margin-top: 4rpx;
   text-shadow: none;              /* 基础层那条是给暗底用的，纸上是一团黑影 */
 }
@@ -1609,7 +1609,7 @@
   display: inline-flex; align-self: flex-start; margin-top: 36rpx;
   border: none; border-radius: 0; background: none; min-height: 0;
   padding: 4rpx 20rpx 14rpx 10rpx; margin-left: -10rpx;
-  font-family: var(--disp); font-size: 38rpx; font-weight: 600;
+  font-family: var(--disp); font-size: 38rpx; font-weight: 700;
   color: var(--paper); position: relative;
 }
 .asp-ok::before{
@@ -1650,7 +1650,7 @@
 .s-b.remind{
   display: inline-flex; align-self: flex-start; border: none; border-radius: 0;
   background: none; min-height: 0; padding: 4rpx 20rpx 14rpx 10rpx;
-  margin: 30rpx 0 0 -10rpx; font-size: 38rpx; font-weight: 600; color: var(--paper);
+  margin: 30rpx 0 0 -10rpx; font-size: 38rpx; font-weight: 700; color: var(--paper);
   position: relative;
 }
 .s-b.remind::before{
@@ -1749,7 +1749,7 @@
 .c3card.i1 .c3dot{ background: var(--jade); box-shadow: 0 0 17rpx -6rpx var(--jade); }
 .c3card.i2{ margin-left: 46rpx; }
 .c3card.i2 .c3dot{ background: var(--clay); box-shadow: 0 0 17rpx -6rpx var(--clay); }
-.c3t{ font-family: var(--disp); font-size: 38rpx; font-weight: 600; color: var(--paper); }
+.c3t{ font-family: var(--disp); font-size: 38rpx; font-weight: 700; color: var(--paper); }
 .c3p{ font-size: 24rpx; line-height: 1.8; color: var(--paper3); margin-top: 6rpx; }
 
 /* ── 19 · 星空 ────────────────────────────────────────────────
@@ -1802,7 +1802,7 @@
 }
 .sd{ font-family: var(--mono); font-size: 19rpx; letter-spacing: .1em; color: #8F8571; }
 .sf{ font-family: "Songti SC", "Noto Serif CJK SC", serif;
-     font-size: 28rpx; font-weight: 600; letter-spacing: .04em;
+     font-size: 28rpx; font-weight: 700; letter-spacing: .04em;
      color: #2E2418; margin-top: 2rpx; }
 /* 每张歪一点。三张一行，所以按行内位置给，不按全墙序号 */
 .spine:nth-child(1){ transform: rotate(-1.5deg); }
@@ -2275,7 +2275,7 @@
    样稿：_工作过程/design-demos/正念屏-重做样稿.html（px × 1.923 = rpx） */
 .prac{ display: flex; flex-direction: column; }
 .pr-kick{ font-size: 23rpx; letter-spacing: .32em; color: #9A8F7D; }
-.pr-title{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600;
+.pr-title{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 700;
            font-size: 62rpx; letter-spacing: .06em; color: #EDE6D6; margin-top: 22rpx; line-height: 1.25; }
 .pr-title.end{ margin-top: 110rpx; }
 .pr-sub{ font-size: 27rpx; color: #B4A996; margin-top: 18rpx; line-height: 1.7; }
@@ -2292,7 +2292,7 @@
                box-shadow: 0 0 0 20rpx rgba(201,160,99,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
 .pr-orb.sip{ background: radial-gradient(circle at 38% 32%, #8FA6C4 0%, #4E6890 46%, #2A3A58 100%);
              box-shadow: 0 0 0 20rpx rgba(143,166,196,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
-.pr-orb text{ font-family: "Songti SC", serif; font-size: 66rpx; font-weight: 600; color: #EDE6D6; }
+.pr-orb text{ font-family: "Songti SC", serif; font-size: 66rpx; font-weight: 700; color: #EDE6D6; }
 .pr-now{ margin-top: 40rpx; text-align: center; font-size: 23rpx; letter-spacing: .24em; color: #C9A063; }
 .pr-left{ color: #9A8F7D; margin-left: 20rpx; }
 .pr-say{ margin-top: 30rpx; min-height: 140rpx; font-size: 37rpx; line-height: 1.85; font-weight: 500;
@@ -2307,7 +2307,7 @@
 .pr-go{ margin-top: 40rpx; height: 104rpx; border-radius: 999rpx; border: 3rpx solid #4A4034;
         display: flex; align-items: center; justify-content: center;
         font-size: 33rpx; font-weight: 500; letter-spacing: .08em; color: #EDE6D6; }
-.pr-go.solid{ background: #C9A063; border-color: #C9A063; color: #1B1511; font-weight: 600; margin-top: 54rpx; }
+.pr-go.solid{ background: #C9A063; border-color: #C9A063; color: #1B1511; font-weight: 700; margin-top: 54rpx; }
 .pr-go + .pr-go{ margin-top: 24rpx; }
 .pr-gm{ color: #9A8F7D; font-size: 25rpx; margin-left: 16rpx; font-weight: 400; }
 .pr-lead{ font-size: 33rpx; line-height: 1.9; color: #D9CFBC; margin-top: 30rpx; }
@@ -2317,7 +2317,7 @@
 .pr-src{ font-size: 22rpx; color: #7D7363; margin-top: 26rpx; line-height: 1.6; }
 
 /* 首页食物名：手写体换成宋体，和滋味卡屏同一种字（她：「饺子这个字体也不好看」） */
-.s-food{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600; letter-spacing: .06em; }
+.s-food{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 700; letter-spacing: .06em; }
 
 .pr-snd{ margin-top: 26rpx; text-align: center; font-size: 24rpx; color: #9A8F7D; letter-spacing: .06em; }
 
@@ -2339,3 +2339,16 @@
 .star.d1{ opacity: .85; width: 20rpx; height: 20rpx; box-shadow: 0 0 22rpx rgba(244,237,227,.65); }
 .star.d2{ opacity: 1; width: 28rpx; height: 28rpx;
           box-shadow: 0 0 30rpx rgba(244,237,227,.9), 0 0 60rpx rgba(201,160,99,.5); }
+
+/* ══ 2026-12-22 · 安卓真机第三轮 ════════════════════════════════════════════
+   ① 珠子换成 view（见 jar.js 的 css）。 */
+.jballs{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; }
+.jball{ position: absolute; left: 0; top: 0; border-radius: 50%; }
+/* ② 「这些字体丑炸了」：宋体、楷体、行楷在安卓上没有，各家回退成不同的衬线体，又细又散。
+     全站只用系统黑体，层次靠字号和粗细。字重一律 400 / 700——安卓的中文字体没有 600 这一档，
+     写 600 会被当成 400，标题和正文就分不出来了。 */
+page, .view{ --hand: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", sans-serif; }
+.s-food, .pr-title, .pr-orb text, .pname, .pdesc, .s-box, .rd-theme{
+  font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", sans-serif; }
+.s-food, .pr-title, .pname, .s-h, .s-bbig{ font-weight: 700; letter-spacing: .02em; }
+.pr-say{ font-weight: 700; }
