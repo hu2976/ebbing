@@ -137,16 +137,15 @@ function step(B, r, R, gx, gy, dt) {
    在中低端安卓上直接掉到二十几帧。珠子的样子只在换色的时候变。
    mk 是造离屏画布的函数（小程序是 wx.createOffscreenCanvas），
    传进来而不是直接调 wx —— 这个文件在 node 里也要能 require（shot.mjs 用它）。 */
-function sprite(mk, d, dpr, h, i, unity) {
+/* paint：把一颗珠子画在 g 的当前原点上，占 (d + 2·pad) 见方。
+   2026-12-22 从 sprite 里拆出来：原来每颗珠子先画到离屏画布、每帧 drawImage 贴过去，
+   她的安卓机上整罐是空的（数据在、画不出来）。现在每帧直接画在主画布上，不经过离屏画布。 */
+function paint(g, d, h, i, unity) {
   const { L1, L2, L3, S1, S2, S3 } = layers(h, i, unity);
   /* 边距从 0.10 放到 0.40：外发光要画在珠子外面，边留窄了会被贴图裁掉一圈硬边。
      贴图变大约 2.4 倍，十几颗珠子的规模上看不出开销；
      位置计算用的是 spr.W，放大自动跟着走，物理那边的 d 一点没变。 */
   const pad = d * 0.40;
-  const W = Math.ceil((d + pad * 2) * dpr);
-  const cv = mk(W, W);
-  const g = cv.getContext('2d');
-  g.scale(dpr, dpr);
   const c = d / 2 + pad, r = d / 2;
   /* rg(相对圆心的偏移，半径倍数，色标) —— 偏移和半径都按直径算，
      所以珠子多大都是同一颗珠子，不用逐尺寸调参数 */
@@ -209,7 +208,7 @@ function sprite(mk, d, dpr, h, i, unity) {
   g.stroke();
 
   g.restore();
-  return { cv, pad, W: W / dpr };
+  return d + pad * 2;
 }
 
 /* ── 星空的排布 ────────────────────────────────────────────────
@@ -259,4 +258,4 @@ function skyLayout(days) {
   });
 }
 
-module.exports = { JAR, rnd, pile, fitD, layers, step, sprite, skyLayout };
+module.exports = { JAR, rnd, pile, fitD, layers, step, paint, skyLayout };

@@ -267,7 +267,7 @@ const RENDER = {
      ⚠️ 截图里重力恒定朝下（headless 没有加速度计），真机上它跟着手机转。 */
   machine: () => {
     const days = LOGM.balls(D.HUE || {}).map((it) => ({ hue: it.hue, unity: it.unity }));
-    const inject = [JARM.rnd, JARM.pile, JARM.fitD, JARM.layers, JARM.sprite, JARM.step]
+    const inject = [JARM.rnd, JARM.pile, JARM.fitD, JARM.layers, JARM.paint, JARM.step]
       .map((f) => f.toString()).join('\n');
     return `<div class="machine"><div class="neck"></div><div class="glass">`
       + `<canvas id="jarcv" class="jarcv" width="${JARM.JAR}" height="${JARM.JAR}"></canvas>`
@@ -284,7 +284,7 @@ const RENDER = {
   var top=-(R-d/2)+1;
   var all=days.map(function(it,i){return {
     x:(rnd(i,21)-0.5)*R*0.34, y:top, vx:0, vy:0,
-    spr:sprite(mk,d,1,it.hue,i,it.unity)};});
+    hue:it.hue,i:i,unity:it.unity};});
   var B=[], gap=Math.pow(d*1.06,2), wait=0;
   for(var f=0;f<900;f++){
     if(all.length && wait<=0){
@@ -295,7 +295,7 @@ const RENDER = {
     step(B,r,R,0,1500,1/60);
   }
   var g=document.getElementById('jarcv').getContext('2d');
-  B.forEach(function(q){ g.drawImage(q.spr.cv, J/2+q.x-q.spr.W/2, J/2+q.y-q.spr.W/2, q.spr.W, q.spr.W); });
+  B.forEach(function(q){ g.save(); g.translate(J/2+q.x-d*0.9, J/2+q.y-d*0.9); paint(g,d,q.hue,q.i,q.unity); g.restore(); });
 })();</script>`;
   },
 };

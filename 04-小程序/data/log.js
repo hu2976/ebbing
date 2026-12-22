@@ -110,15 +110,19 @@ function dayTheme(words, HUE) {
   return best;
 }
 
-/* 罐子里的球，按日期从早到晚。每一项是一天。 */
+/* 罐子里的球：一次记录一颗（2026-12-22 她改的：「记录一次情绪就有一个小球，不要每天一个了」）。
+   原来是一天一颗、颜色由当天所有词聚合。罐子装的是当月的，底座上写着月份。
+   key = 日期#第几格，珠子的位置按它存。 */
 function balls(HUE) {
-  const all = readAll();
-  return Object.keys(all).sort().map((day) => {
-    const words = all[day].filter(Boolean);
-    const h = dayHue(words, HUE);
-    return h === null ? null
-      : { day, hue: h.hue, unity: h.unity, words, n: words.length };
-  }).filter(Boolean);
+  const all = readAll(), ym = dayKey().slice(0, 7), out = [];
+  Object.keys(all).sort().forEach((day) => {
+    if (day.slice(0, 7) !== ym) return;
+    all[day].forEach((w, slot) => {
+      const h = w ? dayHue([w], HUE) : null;
+      if (h) out.push({ day, slot, key: day + '#' + slot, hue: h.hue, unity: 1, words: [w], n: 1 });
+    });
+  });
+  return out;
 }
 
 /* ── 珠子在罐子里的位置 ────────────────────────────────────────

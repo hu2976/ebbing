@@ -2318,3 +2318,24 @@
 
 /* 首页食物名：手写体换成宋体，和滋味卡屏同一种字（她：「饺子这个字体也不好看」） */
 .s-food{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600; letter-spacing: .06em; }
+
+.pr-snd{ margin-top: 26rpx; text-align: center; font-size: 24rpx; color: #9A8F7D; letter-spacing: .06em; }
+
+/* ══ 2026-12-22 · 她看真机后点名的三处 ══════════════════════════════════════
+   ①「啥破玩意」：两头淡出的渐变细线。分隔线改成一条实的细线，入口下面那道下划线去掉。 */
+.s-hr{ width: 100%; height: 2rpx; border-radius: 0; background: #332B23; margin: 40rpx 0 6rpx; }
+.s-q::after{ display: none; }
+.s-q{ padding-bottom: 0; }
+/* ②「星星和背景融为一体了丝毫找不到」：数据星放大、加光晕；背景那层装饰星点整层去掉，
+     天上只留她自己的星。 */
+.view.s-stars::before{
+  background-image:
+    radial-gradient(140% 56% at 50% -12%, rgba(26,32,46,.55), transparent 72%),
+    radial-gradient(120% 40% at 18% 102%, rgba(201,160,99,.16), transparent 70%);
+  background-size: 100% 100%, 100% 100%; background-repeat: no-repeat, no-repeat;
+}
+.star{ width: 20rpx; height: 20rpx; }
+.star.d0{ opacity: .55; width: 14rpx; height: 14rpx; box-shadow: 0 0 14rpx rgba(244,237,227,.45); }
+.star.d1{ opacity: .85; width: 20rpx; height: 20rpx; box-shadow: 0 0 22rpx rgba(244,237,227,.65); }
+.star.d2{ opacity: 1; width: 28rpx; height: 28rpx;
+          box-shadow: 0 0 30rpx rgba(244,237,227,.9), 0 0 60rpx rgba(201,160,99,.5); }

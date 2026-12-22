@@ -339,6 +339,7 @@
           </view>
         </view>
         <view class="pr-go" hover-class="tap" bindtap="pracTap">{{b.run ? '暂停' : (b.t ? '继续' : '开始')}}</view>
+        <view class="pr-snd" hover-class="tap" bindtap="pracSound">换段时敲一声钵 · {{b.sound ? '开着' : '关着'}}</view>
       </block>
       <block wx:else>
         <view class="pr-title end">{{b.mins}}到了。</view>

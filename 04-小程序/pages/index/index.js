@@ -366,7 +366,7 @@ Page({
     /* 回填本机存过的输入与开关状态。不读就等于每次进来都清空，
        而「第一次存了之后，以后点开直接到这儿」是屏上写着的承诺。 */
     blocks.forEach((b, i) => {
-      if (b.k === 'sw') blocks[i] = { ...b, on: !!wx.getStorageSync('sw:' + this.cur + ':' + b.t) };
+      if (b.k === 'sw') blocks[i] = { ...b, on: b.t === '声音' ? this.soundOn() : !!wx.getStorageSync('sw:' + this.cur + ':' + b.t) };
     });
 
     /* 一屏有两条以上长说明时，只让第一条出「为什么」入口，其余跟着一起展开。
@@ -559,7 +559,7 @@ Page({
           sub: '分' + '零一两三四五'[ss.segs.length] + '段，共' + PRAC.mins(ss) + '。跟着屏幕走就行。',
           mins: PRAC.mins(ss), segs: ss.segs.map((g) => ({ name: g.name, pct: 0 })),
           cue: f.cue, big: false, dur: 1, say: f.say, segName: f.segName, left: f.left, deg: 0,
-          run: false, t: 0, done: false, why: ss.why, src: ss.src,
+          run: false, t: 0, done: false, sound: this.soundOn ? this.soundOn() : true, why: ss.why, src: ss.src,
           more: pool.length > 1 ? nx.title : '', moreMin: PRAC.mins(nx) };
       }
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
@@ -631,6 +631,25 @@ Page({
     const on = !this.data.blocks[i].on;
     this.setData({ [`blocks[${i}].on`]: on });
     wx.setStorage({ key: 'sw:' + this.cur + ':' + this.data.blocks[i].t, data: on });
+    if (this.data.blocks[i].t === '声音') { wx.setStorageSync('sound', on ? 1 : 0); if (on) this.bell(); }
+  },
+  /* 声音只有一种：一声钵。练习开始、换段、结束时敲。默认开，「声音」开关或练习屏上那个字能关。 */
+  soundOn() { return wx.getStorageSync('sound') !== 0; },
+  bell() {
+    if (!this.soundOn() || !wx.createInnerAudioContext) return;
+    if (!this._bell) {
+      wx.setInnerAudioOption && wx.setInnerAudioOption({ obeyMuteSwitch: false, mixWithOther: true, fail: () => {} });
+      this._bell = wx.createInnerAudioContext();
+      this._bell.src = '/audio/bell.m4a';
+    }
+    this._bell.stop(); this._bell.play();
+  },
+  pracSound() {
+    const bi = this.data.blocks.findIndex((b) => b.k === 'practice');
+    const on = !this.soundOn();
+    wx.setStorageSync('sound', on ? 1 : 0);
+    if (bi >= 0) this.setData({ [`blocks[${bi}].sound`]: on });
+    if (on) this.bell();
   },
   /* 「他会怎么说」一段一段展开。不照抄 toggleS 的「整屏一起开」——
      这一屏要做的事是把四个人比着看，四段全摊开就又回到 951px 要滑。 */
@@ -773,14 +792,15 @@ Page({
       const idx = this.mealIdx !== undefined && this.mealIdx !== null
         ? this.mealIdx
         : Math.max(0, meals.findIndex((x) => !x));
-      const before = meals.filter(Boolean).length;
+      const was = !!meals[idx];
       LOGD.setMeal(idx, w);
       idxJustSet = idx;
       this.mealIdx = null;
       /* 当天第一次记 → 罐子里多一颗，播落球；之后 → 那颗球换个颜色，弹一下 */
-      const days = LOGD.balls(D.HUE);
-      if (before === 0) this.newball = days.length - 1;
-      else { this.newball = -1; this.recolor = days.length - 1; }
+      /* 一次记录一颗球。这一格原来是空的 → 多一颗、从罐口落进去；改写已有的那格 → 那颗换色。 */
+      const at = LOGD.balls(D.HUE).findIndex((b) => b.key === LOGD.dayKey() + '#' + idx);
+      if (!was) this.newball = at;
+      else { this.newball = -1; this.recolor = at; }
     }
     /* 记完直接回首页，不再经过 logged 屏。
        查了一圈市面上的记录类 app（Daylio 五个脸、How We Feel 的词云），
@@ -810,6 +830,7 @@ Page({
     if (bi < 0 || this.data.blocks[bi].done) return;
     if (this._pracT) { this.pracStop(); this.setData({ [`blocks[${bi}].run`]: false }); return; }
     this.setData({ [`blocks[${bi}].run`]: true });
+    if (!this.data.blocks[bi].t) this.bell();
     this._pracT = setInterval(() => this._pracTick(bi), 1000);
     wx.setKeepScreenOn && wx.setKeepScreenOn({ keepScreenOn: true, fail: () => {} });
   },
@@ -821,11 +842,13 @@ Page({
     if (f.done) {
       this.pracStop();
       this.setData({ [P + 'done']: true, [P + 'run']: false });
+      this.bell();
       wx.vibrateShort && wx.vibrateShort({ type: 'light', fail: () => {} });
       return;
     }
     const d = { [P + 't']: t, [P + 'cue']: f.cue, [P + 'big']: f.big, [P + 'dur']: f.dur, [P + 'say']: f.say,
       [P + 'segName']: f.segName, [P + 'left']: f.left, [P + 'deg']: f.deg };
+    if (f.segName !== b.segName) this.bell();
     b.segs.forEach((g, i) => { d[P + `segs[${i}].pct`] = i < f.seg ? 100 : i === f.seg ? f.segPct : 0; });
     this.setData(d);
   },
@@ -873,7 +896,6 @@ Page({
         const d = JAR_.fitD(days.length, R);
         const r = d / 2;
         const saved = LOGD.jarPos();
-        const mk = (w, h) => wx.createOffscreenCanvas({ type: '2d', width: w, height: h || w });
 
         /* 有存过位置的珠子直接回到原处；没存过的（今天新记的、第一次打开的）
            从罐口落进去。
@@ -887,15 +909,14 @@ Page({
               落地"嗒"一下就停，不需要再调阻尼。 */
         const top = -(R - d / 2) + 1;
         const all = days.map((it, i) => {
-          const p = saved[it.day];
+          const p = saved[it.key];
           const known = Array.isArray(p) && i !== this.newball;
           return {
-            day: it.day, hue: it.hue, unity: it.unity, words: it.words, i,
+            day: it.day, key: it.key, hue: it.hue, unity: it.unity, words: it.words, i,
             x: known ? p[0] * R : (JAR_.rnd(i, 21) - 0.5) * R * 0.34,
             y: known ? p[1] * R : top,
             vx: 0, vy: 0,
             newOne: i === this.newball,        // 只有这一颗落地时震一下
-            spr: JAR_.sprite(mk, d, dpr, it.hue, i, it.unity),
             wait: known ? 0 : 1,
           };
         });
@@ -935,11 +956,22 @@ Page({
             }
           }
           const gg = j.g;
-          gg.setTransform(j.dpr, 0, 0, j.dpr, 0, 0);
-          gg.clearRect(0, 0, j.W, j.H);
-          for (const q of j.live) {
-            gg.drawImage(q.spr.cv, j.W / 2 + q.x - q.spr.W / 2, j.H / 2 + q.y - q.spr.W / 2,
-              q.spr.W, q.spr.W);
+          /* 珠子直接画在主画布上。画一颗要六层渐变，所以只有东西动了才重画：
+             全都停稳以后这一帧跳过，手机不用一直满帧画一罐不动的珠子。 */
+          let moved = j.live.length !== j.drawn;
+          for (const q of j.live) if (Math.abs(q.x - (q.dx || 0)) + Math.abs(q.y - (q.dy || 0)) > 0.3) moved = true;
+          if (moved) {
+            gg.setTransform(j.dpr, 0, 0, j.dpr, 0, 0);
+            gg.clearRect(0, 0, j.W, j.H);
+            const half = j.d * 0.9;          // paint 占 d + 2·0.4d 见方，一半是 0.9d
+            for (const q of j.live) {
+              gg.save();
+              gg.translate(j.W / 2 + q.x - half, j.H / 2 + q.y - half);
+              JAR_.paint(gg, j.d, q.hue, q.i, q.unity);
+              gg.restore();
+              q.dx = q.x; q.dy = q.y;
+            }
+            j.drawn = j.live.length;
           }
           this._jarRaf = j.cv.requestAnimationFrame(frame);
         };
@@ -972,7 +1004,7 @@ Page({
     const j = this.jar;
     if (!j) return;
     const map = LOGD.jarPos();
-    for (const q of j.live) map[q.day] = [+(q.x / j.R).toFixed(4), +(q.y / j.R).toFixed(4)];
+    for (const q of j.live) map[q.key] = [+(q.x / j.R).toFixed(4), +(q.y / j.R).toFixed(4)];
     LOGD.setJarPos(map);
   },
   /* 点罐子：canvas 上没有节点可以绑，所以自己按距离命中。
