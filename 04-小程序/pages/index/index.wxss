@@ -2246,3 +2246,25 @@
      position 改 fixed 就够，inset:0 是从上面那条继承下来的，对 fixed 一样成立。 */
   position: fixed; left: 0; right: 0; top: 0; bottom: 0;
 }
+
+/* ══ 2026-12-22 · 滋味插画换成位图（Grok 画的深底整张图） ══════════════════
+   她看过对比图定的：首页「露一半」、滋味卡屏「图上字下、不要纸卡」。
+   图自带近黑底色和四角几何色块，所以：
+   · 首页用椭圆 mask 把矩形边化进暗底，四角色块跟着淡出，不去压食物名
+   · 卡片屏去掉米白纸，图直接落在暗底上，字改浅色 */
+.tcard .art{
+  width: 577rpx; height: 433rpx; right: -212rpx; top: -38rpx;
+  background-size: cover; filter: none;
+  mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 40%, transparent 100%);
+}
+.pcard{ background: none; box-shadow: none; border: none; padding: 0; transform: none; }
+.pcard::before, .pcard::after{ display: none; }
+.pcap{ display: none; }
+.pcard .art{
+  width: 100%; height: 0; padding-bottom: 75%;       /* 4:3 */
+  background-size: cover; border-radius: 28rpx; margin: 0 0 34rpx;
+}
+.pname, .pdesc{ color: #E9E1D2; }
+.pfoot, .pfoot text{ color: #8F8571; }
+.prule{ background-color: transparent; }

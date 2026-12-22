@@ -12,7 +12,7 @@ const R7 = require('../../data/react7.js');     // 七张反应卡，两端共�
 const ADV = require('../../data/advice.js');    // 按选项组合给建议（gate 七种 / two 两支）
 const RUNTIME = require('../../data/runtime-screens.js');   // 运行时挂载的那些屏
 const MY = require('../../data/mytaste.js');
-const ART = require('../../data/art.js');   // 30 张滋味插画（data URI）
+const ART = require('../../data/art.js');   // 滋味插画：位图在分包里，异步到
 
 /* 装订侧那行竖排日期。用汉字数字——竖排里阿拉伯数字会各自转 90 度，
    「30」竖着读是两个躺倒的字符，汉字不会。 */
@@ -301,10 +301,12 @@ Page({
     /* 去掉了微信导航栏（沉浸式深色），自己让出状态栏 + 胶囊按钮的高度 */
     const info = wx.getSystemInfoSync();
     this.setData({ topPad: (info.statusBarHeight || 20) + 40, todayCn: cnDate() });
+    /* 插画分包到了就重画当前屏：只有首页和滋味卡屏带图，别的屏重画一次看不出来 */
+    ART.hook = () => { if (this.cur === 'home' || this.cur === 'taste-card') this.draw(); };
     this.draw();
   },
   onShow() { this.draw(); },   // 回到前台重画一次：每日轮换的那几条要换
-  onUnload() { this.stopTide(); this.stopJar();
+  onUnload() { ART.hook = null; this.stopTide(); this.stopJar();
     if (this._remind) clearTimeout(this._remind); },
   onHide() { this.stopTide(); this.stopJar(); },   // 珠子的位置在 stopJar 里落盘
 

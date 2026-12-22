@@ -10,5 +10,23 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "art0",
+      "pages": []
+    },
+    {
+      "root": "art1",
+      "pages": []
+    },
+    {
+      "root": "art2",
+      "pages": []
+    },
+    {
+      "root": "art3",
+      "pages": []
+    }
+  ]
 }
