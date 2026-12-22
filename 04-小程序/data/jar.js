@@ -251,10 +251,9 @@ function css(d, h0, i, unity) {
   const h = Math.round(h0), r = d / 2, px = (k) => (r * k).toFixed(1) + 'px';
   const s1 = S1.toFixed(0), s2 = S2.toFixed(0), s3 = S3.toFixed(0);
   const bg = [
-    `radial-gradient(circle ${px(0.22)} at 29% 24%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.34) 42%, rgba(255,255,255,.05) 80%, rgba(255,255,255,0) 100%)`,
+    `radial-gradient(circle ${px(0.30)} at 31% 26%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.30) 42%, rgba(255,255,255,.05) 80%, rgba(255,255,255,0) 100%)`,
     `radial-gradient(circle ${px(1.05)} at 45% 32%, rgba(201,160,99,.11) 0%, rgba(201,160,99,.03) 62%, rgba(201,160,99,0) 100%)`,
-    `radial-gradient(circle ${px(1)} at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 66%, rgba(0,0,0,.26) 88%, rgba(0,0,0,.52) 97%, rgba(0,0,0,.62) 100%)`,
-    `radial-gradient(circle ${px(0.34)} at 59% 76%, hsla(${h},${(S1 + 14).toFixed(0)}%,${Math.min(92, L1 + 16)}%,.78) 0%, hsla(${h},${s1}%,${L1}%,.22) 45%, hsla(${h},${s1}%,${L1}%,0) 100%)`,
+    `radial-gradient(circle ${px(1)} at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 66%, rgba(0,0,0,.14) 88%, rgba(0,0,0,.30) 97%, rgba(0,0,0,.38) 100%)`,
     `radial-gradient(circle ${px(1.16)} at 40% 36%, hsla(${h},${s1}%,${Math.min(88, L1 + 10)}%,.62) 0%, hsla(${h},${s2}%,${L2}%,.78) 46%, hsla(${h},${s3}%,${L3}%,.94) 86%, hsla(${h},${s3}%,${L3 - 10}%,.98) 100%)`,
   ].join(',');
   const gs = Math.min(88, S1 + 18).toFixed(0);

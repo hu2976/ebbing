@@ -27,6 +27,14 @@
     {
       "root": "art3",
       "pages": []
+    },
+    {
+      "root": "font0",
+      "pages": []
+    },
+    {
+      "root": "font1",
+      "pages": []
     }
   ]
 }

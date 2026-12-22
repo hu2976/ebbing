@@ -2352,3 +2352,18 @@ page, .view{ --hand: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Source 
   font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", sans-serif; }
 .s-food, .pr-title, .pname, .s-h, .s-bbig{ font-weight: 700; letter-spacing: .02em; }
 .pr-say{ font-weight: 700; }
+
+/* ══ 界面字体「TC」= Maple Mono NF CN（她终端里那款，随包带，见 data/font.js） ══
+   常规 400 用 Light，粗 700 用 Bold。装上之前回退系统黑体。 */
+page, .view{
+  --body: "TC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", sans-serif;
+  --disp: "TC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", sans-serif;
+  --hand: "TC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", sans-serif;
+  --mono: "TC", ui-monospace, Menlo, monospace;
+  font-family: "TC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", sans-serif;
+}
+.s-food, .pr-title, .pr-orb text, .pname, .pdesc, .s-box, .rd-theme, .pr-say, .pr-go, .pr-cp{
+  font-family: "TC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", sans-serif; }
+/* 这款字的汉字比系统黑体宽两成（等宽字体，汉字占 1.2 个字宽），不收字距的话原来一行的会折成两行 */
+.view{ letter-spacing: -.09em; }
+.s-box, .pr-say, .s-h, .s-bbig, .s-q, .s-food, .pr-title{ letter-spacing: -.09em; }

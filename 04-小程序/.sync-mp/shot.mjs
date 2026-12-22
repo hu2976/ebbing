@@ -437,7 +437,7 @@ const shown = { length: built.n };
 
 /* charset 必须声明：file:// 下 Chrome 不猜 UTF-8，中文会变乱码，
    而乱码字符宽度不同 → 换行数不同 → 量出来的高度是错的 */
-const html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>
+const html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>${process.env.SHOT_FONT || ''}
 html,body{margin:0} ${css}
 #vp{width:${W}px}
 /* ⚠️ 截图窗口是 H×1.6（要截到线以下那截），于是 100vh 也跟着变成 1.6 倍，

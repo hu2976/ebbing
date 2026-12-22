@@ -28,6 +28,7 @@ function cnDate() {
 }    // 我写的滋味：门槛、串联、本机存
 const OTH = require('../../data/others.js');    // 别人写的：静态公共池，读不用后端
 
+const FONT = require('../../data/font.js');       // 界面字体：随包带，异步装
 const PRAC = require('../../data/practice.js');   // 跟着做的练习：正念 / 放松 / 一口水
 const JAR_ = require('../../data/jar.js');   // 罐子的几何、物理与玻璃珠画法，shot.mjs 共用同一份
 const JAR = JAR_.JAR;
@@ -301,6 +302,7 @@ Page({
     const info = wx.getSystemInfoSync();
     this.setData({ topPad: (info.statusBarHeight || 20) + 40, todayCn: cnDate() });
     /* 插画分包到了就重画当前屏：只有首页和滋味卡屏带图，别的屏重画一次看不出来 */
+    FONT.load();
     ART.hook = () => { if (this.cur === 'home' || this.cur === 'taste-card') this.draw(); };
     this.draw();
   },
@@ -947,13 +949,14 @@ Page({
   /* 跟着手机晃。重力方向每帧可能变，所以只更新 gx/gy，物理照跑。 */
   startTilt() {
     if (this._tilt) return;
-    const AND = wx.getSystemInfoSync().platform === 'android' ? -1 : 1;
     this._tilt = (a) => {
       if (!this.jar) return;
-      /* 安卓和 iOS 的加速度计读数正负号相反。上面两个常量是按 iPhone 校的，
-         安卓不翻的话重力朝上，珠子顶在罐口下面掉不下来（她的安卓机上就是这样）。 */
-      this.jar.gx = AND * G_SIGN_X * a.x * G_ACC;
-      this.jar.gy = AND * G_SIGN_Y * a.y * G_ACC;
+      /* 重力永远朝下，歪手机只是把珠子往两边带。
+         原来 gy 直接用传感器读数：手机平放时读数接近 0，珠子就悬在罐口不掉（她的安卓机上是这样）；
+         我又猜「安卓正负号相反」去翻它，结果更糟。上下方向不该交给一个各家手机说法不一的传感器——
+         罐子里的东西往下掉，这件事不需要问手机。 */
+      this.jar.gx = G_SIGN_X * a.x * G_ACC;
+      this.jar.gy = G_ACC * (0.45 + 0.55 * Math.min(1, Math.abs(a.y)));
     };
     wx.onAccelerometerChange(this._tilt);
     /* interval 'ui' 是 60ms 一次。'game' 更密（20ms）但这一屏不需要——
