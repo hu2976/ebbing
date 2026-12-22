@@ -44,6 +44,13 @@ function patient(SCREENS) {
 
  /* 正念 / 放松 / 一口水：整屏换成跟着做的练习块，内容在 data/practice.js。
      原型里这三屏还是旧的「播放键 + 四句引导词」，这里覆盖掉。 */
+ /* 「一起正念」那屏改成练习列表（2026-12-22 她定的）。原来是 17:00 / 20:30 / 22:30 三场「一起」，
+     但第一版没有在场人数，「一起」只剩一张时间表。现在说的和做的对得上：有哪几节、各多久，点哪节做哪节。 */
+ SCREENS['group'] = { sid: 's-group', back: 'home', body: () => [
+ T('h', '跟着做一节。'),
+ T('s', '每节两三分钟，屏幕带着走。点哪节做哪节。'),
+ T('praclist'),
+ ] };
  SCREENS['mind'] = { sid: 's-mind', back: 'group', body: () => [T('practice', 'mind')] };
  SCREENS['medit'] = { sid: 's-medit', back: 'group', body: () => [T('practice', 'medit')] };
  SCREENS['sip'] = { sid: 's-sip', back: 'home', body: () => [T('practice', 'sip')] };

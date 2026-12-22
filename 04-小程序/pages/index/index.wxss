@@ -2409,3 +2409,15 @@ page, .view{
 /* 选项的字靠左（居中会让一组选项的左缘参差）；「身体不太对」这类警示项也是一张面，用陶土色的边 */
 .s-b{ justify-content: flex-start; }
 .s-b.dg{ align-self: stretch; background: #241713; border: 2rpx solid #4A2E26; border-radius: 24rpx; padding: 30rpx 32rpx; }
+
+/* ── 练习列表（原「一起正念」那屏）：和选项同一种暖色的面，左边一个和练习球同色的小圆 ── */
+.prl{ margin-top: 10rpx; }
+.prl-k{ font-size: 22rpx; letter-spacing: .3em; color: #C9A063; margin: 34rpx 0 14rpx; }
+.prl-i{ display: flex; align-items: center; background: #201A14; border: 2rpx solid #352C24; border-radius: 24rpx;
+        padding: 26rpx 30rpx; margin-top: 14rpx; }
+.prl-dot{ width: 26rpx; height: 26rpx; border-radius: 50%; margin-right: 24rpx; flex: none;
+          background: radial-gradient(circle at 38% 32%, #6F9C8C, #24423A); }
+.prl-i.medit .prl-dot{ background: radial-gradient(circle at 38% 32%, #C7A777, #4E3B24); }
+.prl-i.sip .prl-dot{ background: radial-gradient(circle at 38% 32%, #8FA6C4, #2A3A58); }
+.prl-t{ flex: 1; font-size: 33rpx; font-weight: 700; color: #EDE6D6; }
+.prl-m{ font-size: 26rpx; color: #9A8F7D; }

@@ -123,6 +123,8 @@ const RENDER = {
   /* 以前写过的一条 */
   pastline:(b) => `<div class="past"><span class="past-at">${esc(b[1])}</span>`
     + `<span class="past-t">${esc(b[2])}</span></div>`,
+  praclist:() => '<div class="prl">' + ['mind', 'medit', 'sip'].map((kind) => `<div class="prl-k">${PRAC.KICK[kind]}</div>`
+    + PRAC.POOL[kind].map((ss) => `<div class="prl-i ${kind}"><div class="prl-dot"></div><text class="prl-t">${esc(ss.title)}</text><text class="prl-m">${PRAC.mins(ss)}</text></div>`).join('')).join('') + '</div>',
   /* 跟着做的练习。量进行到一半的样子（那是最高的状态）；SHOT_DONE=1 量做完那一屏。 */
   practice:(b) => {
     const pool = PRAC.POOL[b[1]], ss = pool[Number(process.env.SHOT_IDX || 0) % pool.length];

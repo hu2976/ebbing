@@ -323,6 +323,19 @@
       <text class="past-t">{{b.t}}</text>
     </view>
 
+    <!-- 练习列表：有哪几节、各多久，点哪节做哪节 -->
+    <view wx:elif="{{b.k==='praclist'}}" class="prl">
+      <block wx:for="{{b.groups}}" wx:for-item="g" wx:key="kind">
+        <view class="prl-k">{{g.name}}</view>
+        <view wx:for="{{g.items}}" wx:for-item="x" wx:key="idx" class="prl-i {{g.kind}}" hover-class="tap"
+              data-kind="{{g.kind}}" data-idx="{{x.idx}}" bindtap="pracPick">
+          <view class="prl-dot"></view>
+          <text class="prl-t">{{x.title}}</text>
+          <text class="prl-m">{{x.mins}}</text>
+        </view>
+      </block>
+    </view>
+
     <!-- 跟着做的练习：正念 / 放松 / 一口水。屏幕按秒带着走，做完说这一节在练什么 -->
     <view wx:elif="{{b.k==='practice'}}" class="prac">
       <block wx:if="{{!b.done}}">

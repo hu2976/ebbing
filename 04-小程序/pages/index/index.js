@@ -555,10 +555,19 @@ Page({
       case 'online': return { k };    // 正式版第一版不显示在场人数：不接云开发，也不造假数。onlineN 恒为 0，wxml 里那行不渲染
       case 'player': return { k, t: a[0], on: false };
       /* 跟着做的练习。哪一节：按天轮换，「再来一节」往后挪一格（只在这次打开里有效）。 */
+      /* 练习列表。夜里（21 点到 5 点）把放松排在最前、正念排最后：
+         原型里那条规矩——夜里注意力不好用，做不下来会变成对自己的又一次失望，所以先给身体的。 */
+      case 'praclist': {
+        const h = new Date().getHours(), night = h >= 21 || h < 5;
+        const order = night ? ['medit', 'sip', 'mind'] : ['mind', 'medit', 'sip'];
+        return { k, groups: order.map((kind) => ({ kind, name: PRAC.KICK[kind],
+          items: PRAC.POOL[kind].map((ss, idx) => ({ idx, title: ss.title, mins: PRAC.mins(ss) })) })) };
+      }
       case 'practice': {
         const kind = a[0], pool = PRAC.POOL[kind];
-        const off = (this._pracOff && this._pracOff[kind]) || 0;
-        const idx = (DAILY.dayIndex() + off) % pool.length;
+        /* 从练习列表点进来的、或者点过「再来一节」的，就是指定的那一节；否则按天轮换 */
+        const pin = this._pracIdx && this._pracIdx[kind];
+        const idx = pin !== undefined ? pin : DAILY.dayIndex() % pool.length;
         const ss = pool[idx], nx = pool[(idx + 1) % pool.length];
         const f = PRAC.at(ss, 0);
         return { k, kind, idx, kick: PRAC.KICK[kind], title: ss.title,
@@ -873,9 +882,17 @@ Page({
   },
   pracMore(e) {
     const kind = e.currentTarget.dataset.kind;
-    this._pracOff = this._pracOff || {};
-    this._pracOff[kind] = (this._pracOff[kind] || 0) + 1;
+    const b = this.data.blocks.find((x) => x.k === 'practice');
+    this._pracIdx = this._pracIdx || {};
+    this._pracIdx[kind] = ((b ? b.idx : 0) + 1) % PRAC.POOL[kind].length;
     this.draw();
+  },
+  /* 练习列表里点了一节 */
+  pracPick(e) {
+    const { kind, idx } = e.currentTarget.dataset;
+    this._pracIdx = this._pracIdx || {};
+    this._pracIdx[kind] = Number(idx);
+    this.pushHistory(kind); this.cur = kind; this.draw();
   },
   pracLog() { this.mealIdx = null; this.pushHistory('mood'); this.cur = 'mood'; this.draw(); },
   tapPlay(e) {
