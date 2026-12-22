@@ -981,10 +981,13 @@ Page({
   /* 跟着手机晃。重力方向每帧可能变，所以只更新 gx/gy，物理照跑。 */
   startTilt() {
     if (this._tilt) return;
+    const AND = wx.getSystemInfoSync().platform === 'android' ? -1 : 1;
     this._tilt = (a) => {
       if (!this.jar) return;
-      this.jar.gx = G_SIGN_X * a.x * G_ACC;
-      this.jar.gy = G_SIGN_Y * a.y * G_ACC;
+      /* 安卓和 iOS 的加速度计读数正负号相反。上面两个常量是按 iPhone 校的，
+         安卓不翻的话重力朝上，珠子顶在罐口下面掉不下来（她的安卓机上就是这样）。 */
+      this.jar.gx = AND * G_SIGN_X * a.x * G_ACC;
+      this.jar.gy = AND * G_SIGN_Y * a.y * G_ACC;
     };
     wx.onAccelerometerChange(this._tilt);
     /* interval 'ui' 是 60ms 一次。'game' 更密（20ms）但这一屏不需要——
