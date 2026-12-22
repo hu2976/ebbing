@@ -328,65 +328,9 @@ const myBad = [];
 line(!myBad.length, myBad.length ? '我写的滋味 · 硬断言:\n   ' + myBad.join('\n   ')
   : '我写的滋味：存≠给别人看 · 门槛对称不偏向好话 · AI 只判语言不写内容');
 
-/* ── 「四个人」的硬断言 ──────────────────────────────────
-   这一层最大的风险是变成生成式共情对话（Tessa 的死法）。
-   所以断言两件事：屏上的话全在文件里、语料过写作规则。 */
-const MENT = require(R + '/data/mentor.js');
-const menBad = [];
-{
-  /* 一、每一类困境 × 每一个人都得有话说，缺一段运行时就是空白 */
-  MENT.CASES.forEach((c) => {
-    MENT.MENTORS.forEach((m) => {
-      if (!c.say[m.id]) menBad.push(`「${c.title}」缺「${m.name}」那段`);
-    });
-  });
-  /* 二、语料过写作规则。和滋味卡同一套尺子，两头都收。
-     ⚠️ 「够不够」「多不多」是做产品判断的语言，不是给用户的语言。 */
-  const MB = [
-    [/应该|建议你|正确做法|你必须|你得去/, '指令词'],
-    [/热量|卡路里|大卡|千卡/, '热量'],
-    [/够不够|吃太多|吃多了|少吃点|多吃点/, '产品判断的语言'],
-    [/健康|不健康|有营养|好吃|难吃/, '评价词'],
-    [/像.{0,4}一样|仿佛|如同|似的/, '比喻'],
-    [/你做得|已经连续|加油|真棒|很不错/, '夸或进度'],
-  ];
-  const scan = (t, where) => MB.forEach(([re, why]) => {
-    if (re.test(t)) menBad.push(`${where} ${why}`);
-  });
-  MENT.CASES.forEach((c) => MENT.MENTORS.forEach((m) =>
-    scan(c.say[m.id] || '', `「${c.title}」·${m.name}`)));
-  MENT.MENTORS.forEach((m) => scan(m.intro, `${m.name} 的介绍`));
-  scan(MENT.MISS.say, '接不住那段');
-  /* 三、cue 是给模型看的例句，不许上屏——上屏会变成「原来我该这么想」 */
-  const wx = fs.readFileSync(R + '/pages/index/index.wxml', 'utf8');
-  MENT.CASES.forEach((c) => c.cue.forEach((q) => {
-    if (wx.includes(q)) menBad.push(`分诊例句「${q}」出现在屏上了`);
-  }));
-  /* 四、⚠️ 认不出也必须有话说。
-     「接不住」不能出现在正常路径上——对一个刚说出口的人，
-     沉默不是中立，她会读成「连这个都接不住」。她试的是「好累」，
-     那是最普通的一句话，而产品哑了。 */
-  const anyR = MENT.replies(null);
-  if (anyR.length !== MENT.MENTORS.length) menBad.push('认不出类别时四个人没都有话说');
-  anyR.forEach((r) => {
-    /* ⚠️ 下限只挡空，不挡短。「肩膀松一下。」六个字是对的——
-       地面本来就该说得最短，四个人长短不一才不会堆成一片文字砖。
-       这条断言原来写 <8 字算缺内容，把正确的内容判成了错。 */
-    if (!r.t || !r.t.trim()) menBad.push(`通用那组「${r.name}」是空的`);
-    scan(r.t || '', `通用·${r.name}`);
-  });
-  MENT.MENTORS.forEach((m) => {
-    if (!MENT.ANY.say[m.id]) menBad.push(`通用那组缺「${m.name}」`);
-  });
-  if (!MENT.MISS.say || !MENT.MISS.go.length) menBad.push('接不住那段缺内容或缺出口');
-  if (MENT.triageLocal('今天天气不错') !== null) menBad.push('分诊太松——无关的话也被认成了某一类');
-}
-line(!menBad.length, menBad.length ? '四个人 · 硬断言:\n   ' + menBad.join('\n   ')
-  : '四个人：话全在文件里 · 语料过写作规则 · 分诊认不出有兜底');
-
 console.log(`照护者端　屏 ${Object.keys(C.SCREENS).length}　块型 ${cKinds.size}　课程 ${C.COURSE.length} 条`);
 line(!cDead.length, cDead.length ? '照护者端死链: ' + [...new Set(cDead)].join(' ') : '照护者端无死链');
 line(!cNoRender.length, cNoRender.length ? '照护者端未渲染的块型: ' + cNoRender.join(' ') : '照护者端块型全覆盖');
 line(!cBad.length, cBad.length ? '照护者端硬规则: ' + cBad.join('；') : '照护者端硬规则通过（无「你是」· 必须动走 warn · 与患者数据隔离）');
 process.exit(bad.length + dead.length + nocss.length + tooLong.length + missFn.length + shotMiss.length + tagBad.length + tasteBad.length + tasteDup.length + dupLines.length
-  + cDead.length + cNoRender.length + cBad.length + myBad.length + menBad.length ? 1 : 0);
+  + cDead.length + cNoRender.length + cBad.length + myBad.length ? 1 : 0);

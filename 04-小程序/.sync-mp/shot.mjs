@@ -36,7 +36,6 @@ const clock = (process.argv[3] && !process.argv[3].startsWith('--')) ? process.a
 const D = require(R + (CARE ? '/data/care.js' : '/data/screens.js'));
 const JARM = require(R + '/data/jar.js');   // 与 index.js 同一份几何和样式
 const LOGM = require(R + '/data/log.js');   // 一颗球 = 一天，和运行时同一套聚合
-const MEN = require(R + '/data/mentor.js');  // 四个人的说法，截图用最长那一类量高度
 /* 与运行时一致：代码生成的那些屏挂进患者端（见 data/runtime-screens.js） */
 if (!CARE) require(R + '/data/runtime-screens.js').patient(D.SCREENS);
 /* 种子要在顶部就写一次：原来只在渲染罐子时才 seed，于是星空屏和卡片墙
@@ -123,40 +122,6 @@ const RENDER = {
   /* 以前写过的一条 */
   pastline:(b) => `<div class="past"><span class="past-at">${esc(b[1])}</span>`
     + `<span class="past-t">${esc(b[2])}</span></div>`,
-  /* 四个人。量的是四张并列——这一屏最容易超，因为多了「他会怎么说」。 */
-  /* 「他会怎么说」默认收起（index.wxml 的 x.open 初值是 false），量的就是收起的样子 */
-  mentors:() => '<div class="mens">' + MEN.MENTORS.map((m) =>
-    `<div class="men"><div class="men-h"><span class="men-n">${esc(m.name)}</span>`
-    + `<span class="men-g">${esc(m.tag)}</span></div>`
-    + `<span class="men-i">${esc(m.intro)}</span>`
-    + `<span class="men-l fold">${esc(m.lead)}</span>`
-    + '<div class="men-more">他会怎么说</div></div>').join('') + '</div>',
-  /* 输入框。量空的状态——那才是她第一次进来看到的。 */
-  mentorin:() => '<div class="mif"><div class="mif-in mif-ph">'
-    + '今天发生了什么，或者心里那句话</div>'
-    + '<div class="asp-ok">说给他们听</div></div>',
-  /* 聊。⚠️ 按最坏情况量：她一句 + 四个人各一段（进屏时的样子）。
-     输入框是 fixed 不占文档流，但要把它的高度算进去。 */
-  chat:() => {
-    const c = MEN.CASES.reduce((a, x) =>
-      MEN.replies(x.key).reduce((n, r) => n + r.t.length, 0)
-        > MEN.replies(a.key).reduce((n, r) => n + r.t.length, 0) ? x : a, MEN.CASES[0]);
-    return '<div class="chat">'
-      + '<div class="msg mine"><div class="msg-t">今天又没忍住，吃完特别难受</div></div>'
-      + MEN.replies(c.key).map((r) =>
-        `<div class="msg"><div class="msg-w"><span class="msg-n">${esc(r.name)}</span>`
-        + `<span class="msg-g">${esc(r.tag)}</span></div>`
-        + `<div class="msg-t">${esc(r.t).replace(/\n/g, '<br>')}</div></div>`).join('')
-      /* ⚠️ 「想单独跟谁说」只在四个都说完之后出现，
-         所以量高度时它算在里面——那是最高的状态。 */
-      + '<div class="chat-pick"><span class="chat-pl">想单独跟谁说</span>'
-      + '<div class="chat-ps">' + MEN.MENTORS.map((m) =>
-        `<div class="chat-p">${esc(m.name)}</div>`).join('') + '</div></div>'
-      + '<div class="chat-foot">把这段复制走</div></div>';
-  },
-  /* 以前说过的。空态是她第一次进来看到的，就量空态。 */
-  talks:() => '<div class="oth"><div class="oth-row">'
-    + '<span class="oth-t">还没有。</span></div></div>',
   /* 别人写的。截图按两条量——种子里大多数食物是一到两条。 */
   others:(b) => '<div class="oth">' + (b[1] || [
     ['3 月 12 日','皮上有一块黑的。中间那口是化的。'],
@@ -429,7 +394,6 @@ if (ALL) {
      这三屏都不是发作当下，硬压反而会砍掉它们真正要给的东西： */
   const SCROLL_OK = {
     sos: '红旗清单是查阅型安全信息，不该为「不用滑」牺牲行距',
-    'mentor-chat': '聊天窗天生往上滑，输入框吸底不动。压它等于限制对话长度',
   };
   const rows = t[1].split('|').map((x) => { const [k, v] = x.split(':'); return [k, +v]; })
     .sort((a, b) => b[1] - a[1]);

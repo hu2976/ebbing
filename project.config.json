@@ -33,10 +33,6 @@
         "value": ".sync-mp"
       },
       {
-        "type": "folder",
-        "value": "cloudfunctions"
-      },
-      {
         "type": "glob",
         "value": "**/*.bak*"
       },
@@ -48,6 +44,5 @@
     "include": []
   },
   "appid": "wxce8f350340bbea30",
-  "editorSetting": {},
-  "cloudfunctionRoot": "04-小程序/cloudfunctions/"
+  "editorSetting": {}
 }

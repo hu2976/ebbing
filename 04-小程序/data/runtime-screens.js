@@ -13,7 +13,6 @@
 const R7 = require('./react7.js');
 const ADV = require('./advice.js');
 const MY = require('./mytaste.js');
-const MEN = require('./mentor.js');
 
 const T = (k, ...a) => [k, ...a];
 
@@ -41,38 +40,6 @@ function patient(SCREENS) {
  T('h', '别人写的。'),
  T('others'),
  T('s', '没有回复，也看不到是谁。就是些句子。'),
- ] };
-
- /* 四个人。四屏：认识他们 → 说点什么 → 聊 → 以前说过的。
-     ⚠️ 屏上每个字要么在 data/mentor.js 里（人写的兜底），
-        要么来自云函数 talk（模型生成，三道护栏在云端）。 */
-
- /* 认识他们。⚠️ 第一句不是指令也不是提问（语气原则第一条）。 */
- SCREENS['mentors'] = { back: 'home', body: () => [
- T('h', '四个人在这儿。'),
- T('s', '同一件事，ta 们看的地方不一样。说给谁听都行，也可以四个一起听。'),
- T('mentors'),
- T('q', '说点什么', 'mentor-say'),
- T('q', '以前说过的', 'mentor-past'),
- ] };
-
- /* 说点什么。⚠️ 不追问、不催——写不出来能直接走。 */
- SCREENS['mentor-say'] = { back: 'mentors', body: () => [
- T('h', '今天怎么样。'),
- T('mentorin'),
- T('s', '写一句就够，写不出来就先放着。'),
- ] };
-
- /* 聊。消息流 + 底部输入框，像和人说话，不像查询结果。 */
- SCREENS['mentor-chat'] = { back: 'mentors', body: () => [
- T('chat'),
- ] };
-
- /* 以前说过的。点一条能回去接着看。 */
- SCREENS['mentor-past'] = { back: 'mentors', body: () => [
- T('h', '以前说过的。'),
- T('talks'),
- T('s', '都存在这台手机上。'),
  ] };
 
  /* gate 的七种组合，各一屏建议 */
