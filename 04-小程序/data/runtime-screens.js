@@ -42,6 +42,12 @@ function patient(SCREENS) {
  T('s', '没有回复，也看不到是谁。就是些句子。'),
  ] };
 
+ /* 正念 / 放松 / 一口水：整屏换成跟着做的练习块，内容在 data/practice.js。
+     原型里这三屏还是旧的「播放键 + 四句引导词」，这里覆盖掉。 */
+ SCREENS['mind'] = { sid: 's-mind', back: 'group', body: () => [T('practice', 'mind')] };
+ SCREENS['medit'] = { sid: 's-medit', back: 'group', body: () => [T('practice', 'medit')] };
+ SCREENS['sip'] = { sid: 's-sip', back: 'home', body: () => [T('practice', 'sip')] };
+
  /* gate 的七种组合，各一屏建议 */
  Object.keys(ADV.GATE).forEach((key) => {
  const a = ADV.GATE[key];

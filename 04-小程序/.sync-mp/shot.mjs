@@ -34,6 +34,7 @@ const id = (process.argv[2] && !process.argv[2].startsWith('--')) ? process.argv
 const clock = (process.argv[3] && !process.argv[3].startsWith('--')) ? process.argv[3] : 'day';
 
 const D = require(R + (CARE ? '/data/care.js' : '/data/screens.js'));
+const PRAC = require(R + '/data/practice.js');
 const JARM = require(R + '/data/jar.js');   // 与 index.js 同一份几何和样式
 const LOGM = require(R + '/data/log.js');   // 一颗球 = 一天，和运行时同一套聚合
 /* 与运行时一致：代码生成的那些屏挂进患者端（见 data/runtime-screens.js） */
@@ -122,6 +123,22 @@ const RENDER = {
   /* 以前写过的一条 */
   pastline:(b) => `<div class="past"><span class="past-at">${esc(b[1])}</span>`
     + `<span class="past-t">${esc(b[2])}</span></div>`,
+  /* 跟着做的练习。量进行到一半的样子（那是最高的状态）；SHOT_DONE=1 量做完那一屏。 */
+  practice:(b) => {
+    const pool = PRAC.POOL[b[1]], ss = pool[Number(process.env.SHOT_IDX || 0) % pool.length];
+    if (process.env.SHOT_DONE) return `<div class="prac"><div class="pr-title end">${PRAC.mins(ss)}到了。</div>`
+      + '<div class="pr-lead">中间走神了几次，都算做完。</div><div class="pr-card"><div class="pr-ch">这一节在练什么</div>'
+      + `<div class="pr-cp">${esc(ss.why)}</div><div class="pr-src">${esc(ss.src)}</div></div>`
+      + '<div class="pr-go solid">记一个词</div><div class="pr-go">再来一节</div></div>';
+    const t = Math.floor(PRAC.total(ss) * 0.42), f = PRAC.at(ss, t);
+    return `<div class="prac"><div class="pr-kick">${PRAC.KICK[b[1]]} · 今天这一节</div><div class="pr-title">${esc(ss.title)}</div>`
+      + `<div class="pr-sub">分${'零一两三四五'[ss.segs.length]}段，共${PRAC.mins(ss)}。跟着屏幕走就行。</div>`
+      + `<div class="pr-orbw"><div class="pr-ring" style="background:conic-gradient(#C9A063 ${f.deg}deg,#3A3128 0)"></div><div class="pr-hole"></div>`
+      + `<div class="pr-orb ${b[1]} ${f.big ? 'big' : ''}"><text>${f.cue}</text></div></div>`
+      + `<div class="pr-now">${esc(f.segName)}<text class="pr-left">${f.left}</text></div><div class="pr-say">${esc(f.say)}</div>`
+      + '<div class="pr-segs">' + ss.segs.map((g, i) => `<div class="pr-seg ${i <= f.seg ? 'on' : ''}"><div class="pr-bar"><div class="pr-fill" style="width:${i < f.seg ? 100 : i === f.seg ? f.segPct : 0}%"></div></div><text>${esc(g.name)}</text></div>`).join('')
+      + '</div><div class="pr-go">暂停</div></div>';
+  },
   /* 别人写的。截图按两条量——种子里大多数食物是一到两条。 */
   others:(b) => '<div class="oth">' + (b[1] || [
     ['3 月 12 日','皮上有一块黑的。中间那口是化的。'],
@@ -308,7 +325,7 @@ function build(sid) {
   }
   /* 与 index.js 的 draw() 一致：mind 注入呼吸圆、medit 注入松紧方，
      插在第一个 player 之前 */
-  const VIS = { mind: 'breath', medit: 'relax' };
+  const VIS = {};   // 正念、放松两屏换成 practice 块，不再注入旧的呼吸圆
   /* 与 index.js 的 mergeTaste() 同一件事：ti + food 合成一张卡。
      只做 home —— 别的屏的 food 块不进卡（taste-card 走的是 card 块）。 */
   if (sid === 'home') {

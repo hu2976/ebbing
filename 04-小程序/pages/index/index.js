@@ -28,6 +28,7 @@ function cnDate() {
 }    // 我写的滋味：门槛、串联、本机存
 const OTH = require('../../data/others.js');    // 别人写的：静态公共池，读不用后端
 
+const PRAC = require('../../data/practice.js');   // 跟着做的练习：正念 / 放松 / 一口水
 const JAR_ = require('../../data/jar.js');   // 罐子的几何、物理与玻璃珠画法，shot.mjs 共用同一份
 const JAR = JAR_.JAR;
 const skyLayout = JAR_.skyLayout;   // 星空的排布，和 shot.mjs 共用同一份
@@ -204,8 +205,8 @@ function applyDaily(blocks, cur, wallDay) {
 
    PRD 那条"夜里那场不做正念——急性期解离已高，注意力不可用，失败会转成羞耻"
    也支持这个分法：注意力不可用的时候，还剩下身体。 */
-const BREATH_SCREENS = ['mind'];
-const RELAX_SCREENS = ['medit'];
+const BREATH_SCREENS = [];   // 这两屏 2026-12-22 换成 practice 块，不再注入装饰用的呼吸圆
+const RELAX_SCREENS = [];
 
 /* 潮水三态。照 BREATH_SCREENS 的路子在小程序侧注入，原型与 gen.mjs 都不用动。
    水位是屏高的比例：from 缓动到 to，之后停在 to 上继续起伏——不能无限涨，
@@ -304,7 +305,7 @@ Page({
     this.draw();
   },
   onShow() { this.draw(); },   // 回到前台重画一次：每日轮换的那几条要换
-  onUnload() { ART.hook = null; this.stopTide(); this.stopJar();
+  onUnload() { ART.hook = null; this.pracStop(); this.stopTide(); this.stopJar();
     if (this._remind) clearTimeout(this._remind); },
   onHide() { this.stopTide(); this.stopJar(); },   // 珠子的位置在 stopJar 里落盘
 
@@ -396,6 +397,7 @@ Page({
     });
     this.dir = 'f';   /* 只有 back() 会拨成 'b'；画完即还原，其余入口一律算前进 */
     if (!blocks.some((b) => b.k === 'machine')) this.stopJar();
+    this.pracStop();   // 换屏或重画都从头：练习的进度不跨屏保留
     if (blocks.some((b) => b.k === 'taste' && b.mat)) this.drawMat();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -546,6 +548,20 @@ Page({
       case 'pick':  return { k, items: a.map((x, i) => ({ t: x, wide: i === a.length - 1 })) };
       case 'online': return { k };    // 正式版第一版不显示在场人数：不接云开发，也不造假数。onlineN 恒为 0，wxml 里那行不渲染
       case 'player': return { k, t: a[0], on: false };
+      /* 跟着做的练习。哪一节：按天轮换，「再来一节」往后挪一格（只在这次打开里有效）。 */
+      case 'practice': {
+        const kind = a[0], pool = PRAC.POOL[kind];
+        const off = (this._pracOff && this._pracOff[kind]) || 0;
+        const idx = (DAILY.dayIndex() + off) % pool.length;
+        const ss = pool[idx], nx = pool[(idx + 1) % pool.length];
+        const f = PRAC.at(ss, 0);
+        return { k, kind, idx, kick: PRAC.KICK[kind], title: ss.title,
+          sub: '分' + '零一两三四五'[ss.segs.length] + '段，共' + PRAC.mins(ss) + '。跟着屏幕走就行。',
+          mins: PRAC.mins(ss), segs: ss.segs.map((g) => ({ name: g.name, pct: 0 })),
+          cue: f.cue, big: false, dur: 1, say: f.say, segName: f.segName, left: f.left, deg: 0,
+          run: false, t: 0, done: false, why: ss.why, src: ss.src,
+          more: pool.length > 1 ? nx.title : '', moreMin: PRAC.mins(nx) };
+      }
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
       case 'machine': return { k, month: '一二三四五六七八九十'.split('').concat(['十一','十二'])[new Date().getMonth()] + '月' };
       /* 潮水改成屏级环境层（position:fixed 铺屏底），不占文档流高度——
@@ -787,6 +803,43 @@ Page({
     this.cur = to;
     this.draw();
   },
+  /* ── 跟着做的练习 ──────────────────────────────────────
+     一秒走一格。只把变了的那几个字段打进去，不整屏重画（重画会让圆跳一下）。 */
+  pracTap() {
+    const bi = this.data.blocks.findIndex((b) => b.k === 'practice');
+    if (bi < 0 || this.data.blocks[bi].done) return;
+    if (this._pracT) { this.pracStop(); this.setData({ [`blocks[${bi}].run`]: false }); return; }
+    this.setData({ [`blocks[${bi}].run`]: true });
+    this._pracT = setInterval(() => this._pracTick(bi), 1000);
+    wx.setKeepScreenOn && wx.setKeepScreenOn({ keepScreenOn: true, fail: () => {} });
+  },
+  _pracTick(bi) {
+    const b = this.data.blocks[bi];
+    if (!b || b.k !== 'practice') { this.pracStop(); return; }
+    const ss = PRAC.POOL[b.kind][b.idx], t = b.t + 1, f = PRAC.at(ss, t);
+    const P = `blocks[${bi}].`;
+    if (f.done) {
+      this.pracStop();
+      this.setData({ [P + 'done']: true, [P + 'run']: false });
+      wx.vibrateShort && wx.vibrateShort({ type: 'light', fail: () => {} });
+      return;
+    }
+    const d = { [P + 't']: t, [P + 'cue']: f.cue, [P + 'big']: f.big, [P + 'dur']: f.dur, [P + 'say']: f.say,
+      [P + 'segName']: f.segName, [P + 'left']: f.left, [P + 'deg']: f.deg };
+    b.segs.forEach((g, i) => { d[P + `segs[${i}].pct`] = i < f.seg ? 100 : i === f.seg ? f.segPct : 0; });
+    this.setData(d);
+  },
+  pracStop() {
+    if (this._pracT) { clearInterval(this._pracT); this._pracT = 0; }
+    wx.setKeepScreenOn && wx.setKeepScreenOn({ keepScreenOn: false, fail: () => {} });
+  },
+  pracMore(e) {
+    const kind = e.currentTarget.dataset.kind;
+    this._pracOff = this._pracOff || {};
+    this._pracOff[kind] = (this._pracOff[kind] || 0) + 1;
+    this.draw();
+  },
+  pracLog() { this.mealIdx = null; this.pushHistory('mood'); this.cur = 'mood'; this.draw(); },
   tapPlay(e) {
     const i = e.currentTarget.dataset.i;
     this.setData({ [`blocks[${i}].on`]: !this.data.blocks[i].on });

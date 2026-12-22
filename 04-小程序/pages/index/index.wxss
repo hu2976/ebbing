@@ -2268,3 +2268,53 @@
 .pname, .pdesc{ color: #E9E1D2; }
 .pfoot, .pfoot text{ color: #8F8571; }
 .prule{ background-color: transparent; }
+
+/* ══ 2026-12-22 · 跟着做的练习（正念 / 放松 / 一口水） ═════════════════════════
+   她的原话：「不够精致，这个线条就跟糊弄一样」。所以这一块不用渐变细线：
+   圆环是真进度，分段条走到哪亮到哪，此刻那句话是全屏最大的字。
+   样稿：_工作过程/design-demos/正念屏-重做样稿.html（px × 1.923 = rpx） */
+.prac{ display: flex; flex-direction: column; }
+.pr-kick{ font-size: 23rpx; letter-spacing: .32em; color: #9A8F7D; }
+.pr-title{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600;
+           font-size: 62rpx; letter-spacing: .06em; color: #EDE6D6; margin-top: 22rpx; line-height: 1.25; }
+.pr-title.end{ margin-top: 110rpx; }
+.pr-sub{ font-size: 27rpx; color: #B4A996; margin-top: 18rpx; line-height: 1.7; }
+.pr-orbw{ position: relative; width: 408rpx; height: 408rpx; margin: 60rpx auto 0; }
+.pr-ring{ position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; }
+.pr-hole{ position: absolute; left: 6rpx; top: 6rpx; right: 6rpx; bottom: 6rpx; border-radius: 50%; background: #19140F; }
+.pr-orb{ position: absolute; left: 66rpx; top: 66rpx; right: 66rpx; bottom: 66rpx; border-radius: 50%;
+         display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 38% 32%, #6F9C8C 0%, #3F6A5D 46%, #24423A 100%);
+         box-shadow: 0 0 0 20rpx rgba(111,156,140,.10), 0 34rpx 76rpx rgba(0,0,0,.45);
+         transform: scale(.84); transition-property: transform; transition-timing-function: ease-in-out; }
+.pr-orb.big{ transform: scale(1); }
+.pr-orb.medit{ background: radial-gradient(circle at 38% 32%, #C7A777 0%, #8C6C42 46%, #4E3B24 100%);
+               box-shadow: 0 0 0 20rpx rgba(201,160,99,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
+.pr-orb.sip{ background: radial-gradient(circle at 38% 32%, #8FA6C4 0%, #4E6890 46%, #2A3A58 100%);
+             box-shadow: 0 0 0 20rpx rgba(143,166,196,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
+.pr-orb text{ font-family: "Songti SC", serif; font-size: 66rpx; font-weight: 600; color: #EDE6D6; }
+.pr-now{ margin-top: 40rpx; text-align: center; font-size: 23rpx; letter-spacing: .24em; color: #C9A063; }
+.pr-left{ color: #9A8F7D; margin-left: 20rpx; }
+.pr-say{ margin-top: 30rpx; min-height: 140rpx; font-size: 37rpx; line-height: 1.85; font-weight: 500;
+         color: #EDE6D6; text-align: center; }
+.pr-segs{ display: flex; margin-top: 44rpx; }
+.pr-seg{ flex: 1; margin-right: 16rpx; }
+.pr-seg:last-child{ margin-right: 0; }
+.pr-bar{ height: 6rpx; border-radius: 4rpx; background: #3A3128; overflow: hidden; }
+.pr-fill{ height: 100%; background: #C9A063; border-radius: 4rpx; transition: width 1s linear; }
+.pr-seg text{ display: block; margin-top: 16rpx; font-size: 22rpx; color: #8A7F6E; letter-spacing: .06em; }
+.pr-seg.on text{ color: #D9CFBC; }
+.pr-go{ margin-top: 40rpx; height: 104rpx; border-radius: 999rpx; border: 3rpx solid #4A4034;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 33rpx; font-weight: 500; letter-spacing: .08em; color: #EDE6D6; }
+.pr-go.solid{ background: #C9A063; border-color: #C9A063; color: #1B1511; font-weight: 600; margin-top: 54rpx; }
+.pr-go + .pr-go{ margin-top: 24rpx; }
+.pr-gm{ color: #9A8F7D; font-size: 25rpx; margin-left: 16rpx; font-weight: 400; }
+.pr-lead{ font-size: 33rpx; line-height: 1.9; color: #D9CFBC; margin-top: 30rpx; }
+.pr-card{ margin-top: 56rpx; padding: 38rpx 38rpx 34rpx; border-radius: 28rpx; background: #211B16; border: 2rpx solid #3A3128; }
+.pr-ch{ font-size: 23rpx; letter-spacing: .3em; color: #C9A063; }
+.pr-cp{ font-size: 30rpx; line-height: 1.9; color: #EDE6D6; margin-top: 22rpx; text-align: justify; }
+.pr-src{ font-size: 22rpx; color: #7D7363; margin-top: 26rpx; line-height: 1.6; }
+
+/* 首页食物名：手写体换成宋体，和滋味卡屏同一种字（她：「饺子这个字体也不好看」） */
+.s-food{ font-family: "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600; letter-spacing: .06em; }

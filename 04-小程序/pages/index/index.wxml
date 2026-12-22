@@ -317,6 +317,42 @@
       <text class="past-t">{{b.t}}</text>
     </view>
 
+    <!-- 跟着做的练习：正念 / 放松 / 一口水。屏幕按秒带着走，做完说这一节在练什么 -->
+    <view wx:elif="{{b.k==='practice'}}" class="prac">
+      <block wx:if="{{!b.done}}">
+        <view class="pr-kick">{{b.kick}} · 今天这一节</view>
+        <view class="pr-title">{{b.title}}</view>
+        <view class="pr-sub">{{b.sub}}</view>
+        <view class="pr-orbw" bindtap="pracTap">
+          <view class="pr-ring" style="background:conic-gradient(#C9A063 {{b.deg}}deg, #3A3128 0)"></view>
+          <view class="pr-hole"></view>
+          <view class="pr-orb {{b.kind}} {{b.big && b.run ? 'big' : ''}}" style="transition-duration:{{b.dur}}s">
+            <text>{{b.run || b.t ? b.cue : '▶'}}</text>
+          </view>
+        </view>
+        <view class="pr-now">{{b.segName}}<text class="pr-left">{{b.left}}</text></view>
+        <view class="pr-say">{{b.say}}</view>
+        <view class="pr-segs">
+          <view wx:for="{{b.segs}}" wx:for-item="g" wx:key="name" class="pr-seg {{g.pct > 0 ? 'on' : ''}}">
+            <view class="pr-bar"><view class="pr-fill" style="width:{{g.pct}}%"></view></view>
+            <text>{{g.name}}</text>
+          </view>
+        </view>
+        <view class="pr-go" hover-class="tap" bindtap="pracTap">{{b.run ? '暂停' : (b.t ? '继续' : '开始')}}</view>
+      </block>
+      <block wx:else>
+        <view class="pr-title end">{{b.mins}}到了。</view>
+        <view class="pr-lead">中间走神了几次，都算做完。</view>
+        <view class="pr-card">
+          <view class="pr-ch">这一节在练什么</view>
+          <view class="pr-cp">{{b.why}}</view>
+          <view class="pr-src">{{b.src}}</view>
+        </view>
+        <view class="pr-go solid" hover-class="tap" bindtap="pracLog">记一个词</view>
+        <view wx:if="{{b.more}}" class="pr-go" hover-class="tap" data-kind="{{b.kind}}" bindtap="pracMore">再来一节<text class="pr-gm">{{b.more}} · {{b.moreMin}}</text></view>
+      </block>
+    </view>
+
     <!-- 别人写的。没有 ID、没有回复、没有点赞——读到的是句子，不是人。 -->
     <view wx:elif="{{b.k==='others'}}" class="oth">
       <view wx:for="{{b.items}}" wx:for-item="x" wx:key="at" class="oth-row">
