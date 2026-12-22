@@ -189,7 +189,7 @@
           data-id="{{b.go}}" bindtap="go">{{b.t}}</view>
 
     <view wx:elif="{{b.k==='row'}}" class="s-row">
-      <text class="rk">{{b.t}}</text><text class="rv">{{b.v}}</text>
+      <text class="rk">{{b.t}}</text><text wx:if="{{b.v}}" class="rv">{{b.v}}</text>
     </view>
 
     <!-- 正反问。选了会存，选中的那个有描边 -->

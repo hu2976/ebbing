@@ -148,7 +148,7 @@ const RENDER = {
     return `<div class="oth-row"><span class="oth-at">${esc(at)}</span>`
       + `<span class="oth-t">${esc(t)}</span></div>`;
   }).join('') + '</div>',
-  row:  (b) => `<div class="s-row"><span class="rk">${b[1]}</span><span class="rv">${b[2]}</span></div>`,
+  row:  (b) => `<div class="s-row"><span class="rk">${b[1]}</span>${b[2] ? `<span class="rv">${b[2]}</span>` : ''}</div>`,
   hr:   () => '<div class="s-hr"></div>',
   checks:(b) => '<div class="checks">' + b[1].map((t) =>
     `<div class="chk"><div class="cbox"><div class="cmark"></div></div><span class="ctext">${t}</span></div>`).join('') + '</div>',
