@@ -31,6 +31,18 @@
       {
         "type": "folder",
         "value": ".sync-mp"
+      },
+      {
+        "type": "folder",
+        "value": "cloudfunctions"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.bak*"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
       }
     ],
     "include": []

@@ -120,7 +120,12 @@ function triage(text) {
      进屏时立刻显示人写的四段（一秒都不等）
      模型的谁回来就替换谁
    四个人本来就该像四个人陆续开口，不该像一次数据加载。 */
+/* 正式版（个人主体 · 工具类目）不调模型：个人号申请不了「深度合成 › AI 问答」类目。
+   关着的时候 talkOne 立刻返回 null，界面走 data/mentor.js 里人写的那段。
+   以后换了有资质的主体，把这里改成 true 并部署 cloudfunctions/talk、在 app.js 恢复 wx.cloud.init。 */
+const TALK_ON = false;
 function talkOne(text, who, history) {
+  if (!TALK_ON) return Promise.resolve(null);
   return new Promise((resolve) => {
     if (typeof wx === 'undefined' || !wx.cloud) { resolve(null); return; }
     let done = false;

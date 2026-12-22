@@ -41,7 +41,7 @@ const MEN = require(R + '/data/mentor.js');  // 四个人的说法，截图用�
 if (!CARE) require(R + '/data/runtime-screens.js').patient(D.SCREENS);
 /* 种子要在顶部就写一次：原来只在渲染罐子时才 seed，于是星空屏和卡片墙
    （它们不含 machine 块）拿到的是空数据，框在、内容没有。 */
-try { LOGM.seedIfEmpty(require(R + '/data/screens.js').HUE || {}); } catch (e) { /* 照护者端没有 HUE */ }
+if (!process.env.NOSEED) try { LOGM.seedIfEmpty(require(R + '/data/screens.js').HUE || {}); } catch (e) { /* 照护者端没有 HUE */ }
 D.CLOCK = clock;
 if (!ALL && !D.SCREENS[id]) { console.error('没有这一屏：' + id); process.exit(1); }
 
@@ -197,7 +197,7 @@ const RENDER = {
     return `<div class="bhead a-${CLS[b[1]]} ${b[2] ? 'ideal' : ''}"><div class="bart big">`
       + '<div class="bl1"></div><div class="bl2"></div><div class="bl3"></div></div></div>';
   },
-  online:(b) => `<div class="online">此刻 ${b[1] || 23} 人在</div>`,
+  online:() => '',   // 正式版不显示在场人数，和 index.js 的 prep 保持一致
   card: (b) => {
     const D2 = require(R + '/data/daily.js');
     const t = D2.pick(D2.taste) || { food: b[1], desc: b[2] };

@@ -283,8 +283,8 @@ Page({
        一个功能需要另一个功能来补救它引入的问题，通常是它本身不该有。
        黑客松之后如果要，正确的做法是先有一个「设置」的落点，再把它放进去。 */
     this.stack = []; this.cur = care ? 'care' : 'entry'; this.newball = -1; this.recolor = -1;
-    /* 演示种子：只在完全没有记录时写一次，真实使用不会覆盖 */
-    if (!care) LOGD.seedIfEmpty(D.HUE);
+    /* 正式版不种演示数据：新用户第一眼看到的不该是别人的十一天。
+       seedIfEmpty 还留在 log.js，只给 shot.mjs 截图用。 */
 
     /* 七张反应卡挂进患者端。
        为什么可以：entry 选「为了一个我在意的人」→ worry 这条路上只有照护者，
@@ -302,7 +302,7 @@ Page({
     this.draw();
   },
   onShow() { this.draw(); },   // 回到前台重画一次：每日轮换的那几条要换
-  onUnload() { this.stopTide(); this.stopJar(); if (this._on) clearInterval(this._on); if (this._drift) clearInterval(this._drift);
+  onUnload() { this.stopTide(); this.stopJar();
     if (this._remind) clearTimeout(this._remind); },
   onHide() { this.stopTide(); this.stopJar(); },   // 珠子的位置在 stopJar 里落盘
 
@@ -569,7 +569,7 @@ Page({
           return { w, known, color: known ? D.col(w) : '' };
         }) };
       case 'pick':  return { k, items: a.map((x, i) => ({ t: x, wide: i === a.length - 1 })) };
-      case 'online': this.startOnline(a[0]); return { k };
+      case 'online': return { k };    // 正式版第一版不显示在场人数：不接云开发，也不造假数。onlineN 恒为 0，wxml 里那行不渲染
       case 'player': return { k, t: a[0], on: false };
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
       case 'machine': return { k };
@@ -1379,39 +1379,6 @@ Page({
         this._cv = cv;
         frame();
       });
-  },
-  /* 在场人数 4.5 秒一次。人数为 0 或 1 时整块不显示——
-     凌晨三点看到「还有 0 个人」比看不到更糟。 */
-  startOnline(base) {
-    if (this._on) return;
-    this.onlineN = base;
-    this.setData({ onlineN: base });
-    /* 先走真数：云函数 online 拿窗口内的心跳数。
-       ⚠️ 拿不到就退回原来的随机游走——摆摊网络不可控，
-       这一行不能因为后端不通就空着或者显示 0。
-       「凌晨三点看到还有 0 个人」比看不到更糟，那条规则在这里同样成立。 */
-    this._beat = () => {
-      if (typeof wx === 'undefined' || !wx.cloud) return;
-      wx.cloud.callFunction({
-        name: 'online',
-        success: (r) => {
-          const d = r && r.result;
-          if (!d || !d.ok || typeof d.n !== 'number') return;   // 失败就让游走继续
-          if (this._drift) { clearInterval(this._drift); this._drift = 0; }
-          this.onlineN = d.n;
-          this.setData({ onlineN: d.n });
-        },
-        fail: () => {},
-      });
-    };
-    this._beat();
-    this._on = setInterval(this._beat, 30000);     // 心跳 30 秒，窗口 90 秒，容得下两次丢包
-    /* 后端没通之前先游走，一旦拿到真数就停掉 */
-    this._drift = setInterval(() => {
-      const step = (Math.random() < 0.3 ? 2 : 1) * (Math.random() < 0.5 ? -1 : 1);
-      this.onlineN = Math.max(0, this.onlineN + step);
-      this.setData({ onlineN: this.onlineN });
-    }, 4500);
   },
   stopTide() {
     if (this._tide && this._cv) this._cv.cancelAnimationFrame(this._tide);
