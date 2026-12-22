@@ -828,7 +828,10 @@ Page({
         wx.setStorageSync('logged:seen', 1);
         to = 'logged';
       } else {
-        this.justCell = idxJustSet;       // 首页给这一格一次「刚记上」的反馈
+        /* 记完直接去情绪瓶子：看着那颗球掉进去。原来是回首页、只有一个小格子变色，
+           她的原话是「记完以后什么也得不到」。回首页时那一格照样亮一下。 */
+        this.justCell = idxJustSet;
+        to = 'bottle';
       }
     }
     this.pushHistory(to);

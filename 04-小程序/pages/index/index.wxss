@@ -2374,3 +2374,38 @@ page, .view{
 .s-food{ font-size: 168rpx; line-height: 1.1; }
 .s-food.n3{ font-size: 138rpx; }
 .pname{ font-size: 92rpx; }
+
+/* ══ 2026-12-22 · 版式通改：「温温暖暖的但是也专业的」 ═════════════════════════
+   过了一遍 58 屏，三个共性问题：
+   ① 真正有内容的字（解释、做法、依据）最小最灰，标题反而最大 —— 专业内容读不清；
+   ② 选项和引文没有「面」，就是黑底上的字，冷，也看不出哪里能点；
+   ③ 颜色只有近黑和白，暖色只在几条线上。
+   改法沿用她认可的练习屏那张卡的语言：暖棕的面 + 细边 + 大圆角。只改样式，不动内容和结构。 */
+/* ① 字：正文提一档亮度，小字从 24 提到 27、从 paper3 提到能读清的暖灰 */
+.s-p{ font-size: 31rpx; color: #DDD3C0; line-height: 1.85; }
+.s-s{ font-size: 27rpx; color: #B4A996; line-height: 1.8; }
+.rk{ font-size: 31rpx; font-weight: 700; }
+.rv{ font-size: 27rpx; color: #B4A996; line-height: 1.75; }
+.s-ti{ font-size: 22rpx; color: #9A8F7D; }
+/* ② 引文：一张暖色的卡，左边一道黄铜 */
+.s-box{
+  background: #221B15; border: 2rpx solid #3A3128; border-left: 6rpx solid var(--brass);
+  border-radius: 6rpx 24rpx 24rpx 6rpx; padding: 28rpx 30rpx 30rpx; margin-top: 30rpx;
+  font-size: 33rpx; line-height: 1.8; color: #EDE6D6; letter-spacing: -.06em;
+}
+/* ② 选项：整行都是可点的面，不再是一个小方块加一行字 */
+.s-b{
+  align-self: stretch; align-items: center;
+  background: #201A14; border: 2rpx solid #352C24; border-radius: 24rpx;
+  padding: 30rpx 32rpx; margin-top: 40rpx; font-size: 35rpx; font-weight: 700;
+}
+.s-b.o1, .s-b.o2, .s-b.o3, .s-b.o4, .s-b.o5{ margin-top: 20rpx; }
+.s-mine .s-b.o1, .s-mine .s-b.o2{ margin-left: 0; }
+.s-b::before{ transform: none; border-radius: 6rpx; }
+/* 清单（先别刷牙 / 水一小口一小口喝…）：每条之间留够气 */
+.s-row{ padding: 22rpx 0; gap: 8rpx; border-bottom-color: #2E2620; }
+/* ③ 底色暖一点：顶上那团光从冷灰挪到暖棕 */
+.view{ background-color: #17120E; }
+/* 选项的字靠左（居中会让一组选项的左缘参差）；「身体不太对」这类警示项也是一张面，用陶土色的边 */
+.s-b{ justify-content: flex-start; }
+.s-b.dg{ align-self: stretch; background: #241713; border: 2rpx solid #4A2E26; border-radius: 24rpx; padding: 30rpx 32rpx; }
