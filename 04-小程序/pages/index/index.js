@@ -172,6 +172,8 @@ function applyDaily(blocks, cur, wallDay) {
   /* 情绪瓶子那一句每次进屏换一条 */
   if (cur === 'bottle') {
     const si = blocks.findIndex((b) => b.k === 's');
+    /* 罐子还空着的时候不放这句：那些句子都在说「你的罐子里有什么」，对新用户是假话 */
+    if (si >= 0 && !LOGD.balls(D.HUE).length) { blocks.splice(si, 1); return; }
     if (si >= 0) blocks[si] = { ...blocks[si], t: rich(DAILY.nextNote()), long: false };
     return;
   }
