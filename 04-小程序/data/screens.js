@@ -58,8 +58,7 @@ const SCREENS={
  b.push(T('ti','今天怎么样'),T('cells',3),
  T('s','三顿正餐 + 三次加餐，中间隔三到四个小时。隔太久，后面会难扛一些。'),
  T('q','情绪瓶子','bottle'),
- T('q','昨晚睡得怎么样','sleep'),
- T('q','找个人说说话','mentors'));
+ T('q','昨晚睡得怎么样','sleep'));
  b.push(T('hr'));
  b.push(T('box','20:30 · 十五分钟 · 一起坐着'),T('q','那场是什么','group'));
  b.push(T('bbig','我现在不太好','mine'));

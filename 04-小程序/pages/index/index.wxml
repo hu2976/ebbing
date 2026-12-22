@@ -244,7 +244,7 @@
           <!-- 玻璃在珠子前面 -->
           <view class="gloss"></view>
         </view>
-        <view class="base"><text>八月</text></view>
+        <view class="base"><text>{{b.month}}</text></view>
       </view>
       <!-- 点一颗球：只出主题词。要看那天的全貌，自己点「展开看看」 -->
       <view class="readout">

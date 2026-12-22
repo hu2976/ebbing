@@ -392,9 +392,12 @@ Page({
                    seq: this.data.seq ? 0 : 1, dir, backLabel,
                    tideMode, fold, foldLabel, moreOpen: false, sid: this.cur }, () => {
       if (tideMode) this.startTide(tideMode);
+      /* 罐子要等这一屏真的渲染出来再启动：canvas 节点不在，selectorQuery 拿到 null 就直接返回，
+         罐子会一直空着（新用户第一次进这屏最容易撞上）。 */
+      if (blocks.some((b) => b.k === 'machine')) this.startJar();
     });
     this.dir = 'f';   /* 只有 back() 会拨成 'b'；画完即还原，其余入口一律算前进 */
-    if (blocks.some((b) => b.k === 'machine')) this.startJar(); else this.stopJar();
+    if (!blocks.some((b) => b.k === 'machine')) this.stopJar();
     if (blocks.some((b) => b.k === 'taste' && b.mat)) this.drawMat();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -576,7 +579,7 @@ Page({
       case 'online': return { k };    // 正式版第一版不显示在场人数：不接云开发，也不造假数。onlineN 恒为 0，wxml 里那行不渲染
       case 'player': return { k, t: a[0], on: false };
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
-      case 'machine': return { k };
+      case 'machine': return { k, month: '一二三四五六七八九十'.split('').concat(['十一','十二'])[new Date().getMonth()] + '月' };
       /* 潮水改成屏级环境层（position:fixed 铺屏底），不占文档流高度——
          内嵌 300rpx 的 canvas 会直接吃掉四分之一屏，和「不滑动看全」冲突 */
       case 'tide': return null;
