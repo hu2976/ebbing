@@ -441,7 +441,14 @@ Page({
       /* 警示块：躯体安全的例外条件。永不折叠、永不截断——它是唯一
          比「一屏装下」优先级更高的东西。照护者端的三张卡在用。 */
       case 'warn': return { k, t: rich(a[0]) };
-      case 'src': return { k, t: a[0] };     // 出处：一行小字，不折叠
+      case 'src': return { k, t: a[0] };
+      /* 入口格：标题 + 一行说明。tone：main 今天那条 / dots 八节课（带八个小点，读过的亮）/ red 去医院 */
+      case 'tile': {
+        const tone = a[3] || '';
+        let dots = null;
+        if (tone === 'dots') { const d = this.careDone ? this.careDone() : {}; dots = CARE.LESSONS.map((L, i) => ({ i, on: !!d[i] })); }
+        return { k, t: a[0], sub: a[1], go: a[2], tone, dots };
+      }     // 出处：一行小字，不折叠
       /* 清单：可勾多条。勾选状态存在块上，不落盘——这三条不该被记成一条记录。 */
       case 'checks': return { k, items: a[0].map((t, i) => ({ t, i, on: false })) };
       /* 清单后面那个按钮：勾了任意一条去化验单那屏，都没勾直接进下一餐。 */

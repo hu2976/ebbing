@@ -194,6 +194,14 @@
           data-id="{{b.go}}" bindtap="go">{{b.t}}</view>
 
     <view wx:elif="{{b.k==='src'}}" class="s-src">{{b.t}}</view>
+    <view wx:elif="{{b.k==='tile'}}" class="tile {{b.tone}}" hover-class="tap" data-id="{{b.go}}" bindtap="go">
+      <view class="tile-tx">
+        <text class="tile-t">{{b.t}}</text>
+        <text class="tile-s">{{b.sub}}</text>
+        <view wx:if="{{b.dots}}" class="tile-dots"><view wx:for="{{b.dots}}" wx:for-item="d" wx:key="i" class="tile-dot {{d.on ? 'on' : ''}}"></view></view>
+      </view>
+      <text class="tile-go">›</text>
+    </view>
     <view wx:elif="{{b.k==='row'}}" class="s-row">
       <text class="rk">{{b.t}}</text><text wx:if="{{b.v}}" class="rv">{{b.v}}</text>
     </view>

@@ -2533,3 +2533,22 @@ page, .view{
 /* 横向不许动。滚动条藏掉（没开 enhanced，show-scrollbar 不管用，用老办法） */
 .view{ overflow-x: hidden; }
 .view::-webkit-scrollbar{ display: none; width: 0; height: 0; }
+
+/* ── 入口格（照护者端首页）── */
+.tile{ display: flex; align-items: center; margin-top: 18rpx; padding: 30rpx 30rpx 30rpx 34rpx; border-radius: 26rpx;
+  background: #201A14; border: 2rpx solid #352C24; }
+.tile-tx{ flex: 1; min-width: 0; }
+.tile-t{ display: block; font-size: 34rpx; font-weight: 700; color: #EDE6D6; line-height: 1.45; letter-spacing: -.06em; }
+.tile-s{ display: block; font-size: 24rpx; color: #9A8F7D; margin-top: 8rpx; line-height: 1.6; }
+.tile-go{ flex: none; font-size: 40rpx; color: #6B5F4E; margin-left: 20rpx; }
+.tile.main{ background: linear-gradient(160deg, #2C2319 0%, #1F1914 100%); border-color: #4A3D2C; border-left: 6rpx solid #C9A063; padding-top: 36rpx; padding-bottom: 36rpx; }
+.tile.main .tile-t{ font-size: 38rpx; color: #F6EFDF; }
+.tile.main .tile-s{ color: #C9A063; }
+.tile.red{ background: #261815; border-color: #5A342B; margin-top: 34rpx; }
+.tile.red .tile-t{ color: #E9A48E; }
+.tile.red .tile-s{ color: #B07A6A; }
+.tile.red .tile-go{ color: #B07A6A; }
+.tile-dots{ display: flex; margin-top: 18rpx; }
+.tile-dot{ width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 14rpx; border: 2rpx solid #5C5042; box-sizing: border-box; }
+.tile-dot.on{ border: none; background: radial-gradient(circle at 36% 30%, #F1DDB8, #C9A063 55%, #7A5A2E); box-shadow: 0 0 10rpx rgba(201,160,99,.5); }
+.s-ti + .tile{ margin-top: 16rpx; }

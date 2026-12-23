@@ -164,6 +164,9 @@ const RENDER = {
           + `<div class="pth-tx"><text class="pth-no">第${PRAC.CN[i + 1]}节${tag ? `<text class="pth-tag"> · ${tag}</text>` : ''}</text><text class="pth-t">${esc(ss.title)}</text><text class="pth-s">${esc(ss.topic)}${isCare ? '' : ' · ' + PRAC.mins(ss)}</text></div></div>`; }).join('')
       + '</div></div>'; },
   src:(b) => `<div class="s-src">${esc(b[1])}</div>`,
+  tile:(b) => `<div class="tile ${b[4] || ''}"><div class="tile-tx"><text class="tile-t">${esc(b[1])}</text><text class="tile-s">${esc(b[2])}</text>`
+    + (b[4] === 'dots' ? '<div class="tile-dots">' + [1, 1, 0, 0, 0, 0, 0, 0].map((on) => `<div class="tile-dot ${on ? 'on' : ''}"></div>`).join('') + '</div>' : '')
+    + '</div><text class="tile-go">›</text></div>',
   /* 别人写的。截图按两条量——种子里大多数食物是一到两条。 */
   others:(b) => '<div class="oth">' + (b[1] || [
     ['3 月 12 日','皮上有一块黑的。中间那口是化的。'],
