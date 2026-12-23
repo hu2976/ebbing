@@ -16,7 +16,7 @@
 const REACT = [
  { id: 'rhino', nav: '想把道理讲清楚', animal: '犀牛', ideal: false,
  look: 'ta 说不吃，你就解释为什么必须吃。ta 躲开，你就追上去接着说。你说的每一句都是对的。',
- cost: '正在发生的时候讲道理，ta 听到的不是道理，是「你又要跟我吵」。',
+ cost: '事情正在发生的时候讲道理，ta 听不进道理，只会觉得「你又要跟我吵」。',
  swap: '这一刻不谈。要谈，挑一个不挨着饭桌、也不挨着卫生间的时间。' },
  { id: 'terrier', nav: '忍不住一直提', animal: '梗犬', ideal: false,
  look: '每隔一会儿问一句「你吃了吗」。你知道自己在重复，但不问更难受。',
@@ -39,7 +39,7 @@ const REACT = [
  swap: '温和地推一下就够了，一次一下。方向由 ta 定。' },
  { id: 'stbernard', nav: '不慌', animal: '圣伯纳犬', ideal: true,
  look: 'ta 最需要的不是有人替 ta 着急，<br>是有人不慌。',
- swap: '先确认身体上是安全的。确认了，就可以慢下来——慢下来不是放弃，是这件事本来就快不了。',
+ swap: '先确认身体上是安全的。确认了，就可以慢下来。慢下来不等于放弃，这件事本来就急不来。',
  red: true },
 ];
 
@@ -61,7 +61,7 @@ function mount(SCREENS, T, { prefix, indexId, back, redTo, title, lead }) {
  if (r.cost) b.push(T('ti', '它的代价'), T('p', r.cost));
  b.push(T('ti', '换成什么'), T('box', r.swap));
  if (r.red && redTo) b.push(T('q', '先确认身体是安全的', redTo));
- b.push(T('s', `文献里这叫「${r.animal}」——New Maudsley Model，Treasure／Schmidt 组。动物是可查的记法，不是贴在人身上的标签。`));
+ b.push(T('s', `照护者技能训练里把这种反应叫「${r.animal}」（新莫兹利模型，Treasure 等）。很多家属都有过。起这个名字是为了认出它，不是为了说谁。`));
  return b;
  } };
  });
