@@ -4,8 +4,9 @@
                 custom-style="background:transparent;height:0;" bind:afterleave="pcLeave"></page-container>
 <!-- 最外层是 scroll-view，自己滚。⚠️ 不能靠页面滚：上面那个 page-container 一显示，微信就把整页的滚动锁住
      （它本来是个弹层）。以前每屏都压在一屏以内，看不出来；八节课的路比一屏长，真机上就滑不动了。 -->
-<scroll-view scroll-y enhanced show-scrollbar="{{false}}" scroll-top="{{st}}"
-             class="view {{dir}}{{seq}} s-{{sid}}" style="padding-top:{{topPad}}px">
+<!-- 换屏的位移动画（f0/f1/b0/b1）放在里面的 .page 上，滚动容器自己不带位移 -->
+<scroll-view scroll-y scroll-x="{{false}}" scroll-top="{{st}}"
+             class="view s-{{sid}}" style="padding-top:{{topPad}}px">
 
   <!-- 潮水是环境不是插图：铺屏底、不占文档流、不接手势。三态见 index.js 的 TIDE -->
   <canvas wx:if="{{tideMode}}" type="2d" id="tide" class="tide-bg {{tideMode}}"></canvas>
@@ -16,7 +17,7 @@
     <view class="hz h1"></view><view class="hz h2"></view><view class="hz h3"></view>
   </view>
 
-  <view class="page">
+  <view class="page {{dir}}{{seq}}">
   <!-- 装订侧：这本册子的装订边。root 屏是日期，其余是返回（整条可点） -->
   <view wx:if="{{root}}" class="binder">
     <view class="binder-mk"></view>

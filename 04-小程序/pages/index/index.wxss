@@ -930,7 +930,10 @@
 .sm{ position:absolute; bottom:36%; width:3rpx; height:56rpx; border-radius:3rpx;
      background:linear-gradient(180deg, rgba(244,237,227,0), rgba(244,237,227,.40));
      animation:steam 7.5s ease-out infinite; }
-.s1{ left:27% } .s2{ left:51%; animation-delay:2.4s } .s3{ left:74%; animation-delay:4.7s }
+/* ⚠️ 必须带上 .sm 前缀。原来写的是光秃秃的 .s1 / .s2 / .s3，而换屏动画的类名是「方向 + 序号」：
+   原地重画时方向是 s、序号是 0 或 1，拼出来正好是 s1 —— 于是整页被这条规则套上 left:27%，
+   内容整体往右错开四分之一屏、右边被切掉。只在「同一屏重画且序号为 1」时出现，所以是「有时候」。 */
+.sm.s1{ left:27% } .sm.s2{ left:51%; animation-delay:2.4s } .sm.s3{ left:74%; animation-delay:4.7s }
 @keyframes steam{
   0%{ opacity:0; transform:translateY(12rpx) scaleX(1) }
   22%{ opacity:.5 }
@@ -2527,3 +2530,6 @@ page, .view{
 /* 路上点和点之间的小圆点 */
 .pth-d{ position: absolute; width: 8rpx; height: 8rpx; margin: -4rpx 0 0 -4rpx; border-radius: 50%; background: #5F5343; }
 .pth-d.on{ width: 10rpx; height: 10rpx; margin: -5rpx 0 0 -5rpx; background: #C9A063; box-shadow: 0 0 10rpx rgba(201,160,99,.5); }
+/* 横向不许动。滚动条藏掉（没开 enhanced，show-scrollbar 不管用，用老办法） */
+.view{ overflow-x: hidden; }
+.view::-webkit-scrollbar{ display: none; width: 0; height: 0; }
