@@ -466,7 +466,16 @@ const shown = { length: built.n };
 
 /* charset 必须声明：file:// 下 Chrome 不猜 UTF-8，中文会变乱码，
    而乱码字符宽度不同 → 换行数不同 → 量出来的高度是错的 */
-let html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>${process.env.SHOT_FONT || ''}
+/* 字体：默认就带上小程序里那两款（本机有才带）。以前要靠环境变量手动传一段 CSS，
+   忘了传，截出来的图就是系统字体再加上给 Maple 配的负字距，字全挤在一起——
+   2026-12-23 她看着这样的图说「字体不好」，一轮改动因此白撤。给人看的图必须和手机一致。 */
+const HOMEF = process.env.HOME + '/Library/Fonts/MapleMono-NF-CN-';
+const LC = '/Users/hujinghan/Desktop/搓点有趣的/退潮/_工作过程/fonts/LongCang-Regular.ttf';
+const FONTCSS = process.env.SHOT_FONT && process.env.SHOT_FONT.length > 5 ? process.env.SHOT_FONT
+  : (fs.existsSync(HOMEF + 'Light.ttf') ? `@font-face{font-family:"TC";font-weight:400;src:url("file://${HOMEF}Light.ttf")}@font-face{font-family:"TC";font-weight:700;src:url("file://${HOMEF}Bold.ttf")}` : '')
+  + (fs.existsSync(LC) ? `@font-face{font-family:"FD";src:url("file://${encodeURI(LC)}")}` : '');
+if (!FONTCSS) console.log('⚠️ 本机没找到小程序用的字体，这张图的字和手机上不一样，别拿去给人看');
+let html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>${FONTCSS}
 html,body{margin:0} ${css}
 #vp{width:${W}px}
 /* ⚠️ 截图窗口是 H×1.6（要截到线以下那截），于是 100vh 也跟着变成 1.6 倍，
