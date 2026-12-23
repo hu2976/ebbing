@@ -1,44 +1,40 @@
 # 退潮 · 微信小程序
 
-36 屏 = **一个页面**。原型本来就是单页换内容，小程序里照旧。
+本人端 58 屏、照护者端 22 屏，都在**一个页面**里换内容（`pages/index`）。
+不联网：没有云函数、没有服务器、没有大模型。
 
-## 屏级文字仍然只有一个源
+## 跑起来
 
-**唯一源是 `../02-给UI-可交互原型.html`。这里的 `data/screens.js` 和
-`pages/index/index.wxss` 都是生成的，手改会在下一次生成时被覆盖。**
-
-改完原型跑：
+微信开发者工具导入**仓库根目录**（`project.config.json` 在那儿，`miniprogramRoot` 指向本目录）。
 
 ```
-node .sync-mp/gen.mjs     # 从原型抽 SCREENS + 抽屏内 CSS（rem→rpx、选择器改名）
-node .sync-mp/chk.mjs     # 自检：每块有 prep 分支、无死链、块型全覆盖
+node .sync-mp/chk.mjs      # 静态自检：每块有渲染分支、无死链、临床词、滋味卡写作规则
+node .sync-mp/smoke.mjs    # 假装成微信，把每一屏和交互入口真跑一遍（加 --care 跑照护者端）
+node data/practice.js      # 练习内容自检
 ```
 
-原型那边原有的四步（chk / sync / gen01 / chk01）照旧跑，两条链互不干扰——
-定稿册和小程序是同一份文案的两个渲染器，第三个是原型自己。
+改完任何东西，这三条都要过。它们查不出安卓真机上的显示问题，那个只能扫码看。
 
 ## 文件
 
-| 文件 | 手写还是生成 |
+| 文件 | 说明 |
 |---|---|
-| `pages/index/index.wxml` | 手写。25 种块型各一个渲染分支 |
-| `pages/index/index.js` | 手写。跳转、时段、词、球堆几何、潮汐 canvas |
-| `pages/index/index.wxss` | **生成**。源是原型的屏内 CSS |
-| `data/screens.js` | **生成**。源是原型的 `SCREENS` 段 |
-| `.sync-mp/gen.mjs` `.sync-mp/chk.mjs` | 手写 |
+| `pages/index/index.{js,wxml,wxss}` | 手写。跳转、各种块的渲染、罐子、练习、返回键 |
+| `data/screens.js` | 每一屏放什么。**生成物**，源是作者本机的原型，由 `gen.mjs` 抽出来 |
+| `data/runtime-screens.js` | 手写的屏，会盖掉 `screens.js` 里同名的 |
+| `data/daily.js` | 每日轮换的内容，含 177 张滋味卡的文字 |
+| `data/practice.js` | 八节练习的逐段文案、时长、出处 |
+| `data/mytaste.js` | 「我写的滋味」的门槛规则 |
+| `data/log.js` `data/jar.js` | 记词的存取；罐子里珠子的物理和样子 |
+| `data/care.js` | 照护者端 |
+| `art0`–`art3/` | 滋味卡插画，分包。由 `.sync-mp/art-build.py` 生成 |
+| `font0` `font1/` `data/font-food.js` | 字体，分包。由 `.sync-mp/font-build.py` 生成 |
 
-## 和网页原型的三处不同
+## 几件容易踩的事
 
-- **没有手机外壳**。原型画了机身/刘海/状态栏，小程序里手机就是手机。
-- **`button` 全换成 `view`**。小程序 button 的默认样式压不干净，
-  生成脚本里 `SEL` 表负责把 `.words button` 这类选择器改成 `.word`。
-- **`rem` 全换成 `rpx`（×32）**。WXSS 里 `1rem` 是屏宽/20（≈18.75px），
-  照搬会让整份排版胖 17%。边框的 `1px` 没动——细线比自适应重要。
-
-## 这一版还没做
-
-- **在场人数是写死的**。它是唯一需要后端的东西，也是唯一会自己变的数字。
-  真要接：微信云开发一个 `online` 集合 + 心跳。演示阶段写死看不出差别。
-- **衬线字体在安卓会回退**。iOS 有 Songti SC，安卓没有，会掉到系统 serif。
-  要一致得 `wx.loadFontFace` 加一个 https 上的字体文件。
-- **`prefers-reduced-motion` 没接**。小程序没有这个 API，潮汐一直在动。
+- **`screens.js` 手改会丢。** 下次从原型重新生成就被盖掉。要改屏上的字，原型和 `screens.js` 两处一起改，或者写进 `runtime-screens.js`。
+- **界面上加了新字，要重跑 `font-build.py`。** 字体只打包了用到的字，没打进去的字在手机上会变回系统字体。
+- **插画和字体放在分包里**，因为主包上限 2MB。它们是异步加载的，刚打开的一瞬间可能还没到，代码里到了会自动重画。
+- **罐子里的珠子不用画布。** 安卓真机上画布贴图不可靠，现在每颗珠子是一个带渐变的普通方块，位置定时更新。
+- **安卓的中文字体只有常规和粗体两档**，样式里不要写别的字重。
+- **`shot.mjs` 和 `gen.mjs` 只在作者本机能用**：前者要 macOS 和本机 Chrome，后者的源不在仓库里。
