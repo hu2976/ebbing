@@ -2,7 +2,10 @@
 <!-- 接手机返回键用的：非根屏时显示（看不见、不占地方），用户按返回 → 它收起 → pcLeave 退一屏 -->
 <page-container show="{{pc}}" overlay="{{false}}" duration="{{0}}" z-index="{{-1}}"
                 custom-style="background:transparent;height:0;" bind:afterleave="pcLeave"></page-container>
-<view class="view {{dir}}{{seq}} s-{{sid}}" style="padding-top:{{topPad}}px">
+<!-- 最外层是 scroll-view，自己滚。⚠️ 不能靠页面滚：上面那个 page-container 一显示，微信就把整页的滚动锁住
+     （它本来是个弹层）。以前每屏都压在一屏以内，看不出来；八节课的路比一屏长，真机上就滑不动了。 -->
+<scroll-view scroll-y enhanced show-scrollbar="{{false}}" scroll-top="{{st}}"
+             class="view {{dir}}{{seq}} s-{{sid}}" style="padding-top:{{topPad}}px">
 
   <!-- 潮水是环境不是插图：铺屏底、不占文档流、不接手势。三态见 index.js 的 TIDE -->
   <canvas wx:if="{{tideMode}}" type="2d" id="tide" class="tide-bg {{tideMode}}"></canvas>
@@ -338,10 +341,10 @@
       </view>
     </view>
 
-    <!-- 一条路，八个点。曲线是一张 SVG 背景，点和字是普通 view，按 rpx 坐标放上去 -->
+    <!-- 一条路，八个点。点之间是一串小圆点，全是普通 view，按 rpx 坐标放上去 -->
     <view wx:elif="{{b.k==='path'}}" class="pthw">
      <view class="pth" style="height:{{b.h}}rpx">
-      <view class="pth-line" style="width:{{b.w}}rpx;height:{{b.h}}rpx;background-image:url(&quot;{{b.svg}}&quot;)"></view>
+       <view wx:for="{{b.dots}}" wx:for-item="d" wx:key="index" class="pth-d {{d.on ? 'on' : ''}}" style="left:{{d.x}}rpx;top:{{d.y}}rpx"></view>
       <view wx:for="{{b.nodes}}" wx:for-item="n" wx:key="i" class="pth-n {{n.state}}" hover-class="tap"
             style="top:{{n.y}}rpx" data-which="{{b.which}}" data-i="{{n.i}}" bindtap="pathPick">
         <view class="pth-dot" style="left:{{n.x}}rpx;{{n.state === 'later' || n.state === 'tomorrow' ? '' : 'background:' + n.bead + ';box-shadow:' + n.glow}}"></view>
@@ -487,4 +490,4 @@
     </block>
   </view>
   </view>
-</view>
+</scroll-view>

@@ -156,12 +156,8 @@ const RENDER = {
   path:(b) => {
     const isCare = b[1] === 'care', list = isCare ? require(R + '/data/care.js').LESSONS : PRAC.POOL.course;
     const nd = Number(process.env.SHOT_PATH ?? 2), done = {}; for (let i = 0; i < nd; i++) done[i] = 'x';
-    const st = PRAC.courseState(done, 'today', list.length), ROW = 176, W = 220, xs = [70, 150];
-    const pt = (i) => [xs[i % 2], ROW * i + ROW / 2];
-    const seg = (i) => { const [x0, y0] = pt(i), [x1, y1] = pt(i + 1); return `M${x0} ${y0} C${x0} ${y0 + ROW * 0.55} ${x1} ${y1 - ROW * 0.55} ${x1} ${y1}`; };
-    let dim = '', lit = ''; for (let i = 0; i < list.length - 1; i++) (done[i] && done[i + 1] ? (lit += seg(i)) : (dim += seg(i)));
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${ROW * list.length}'><path d='${dim}' fill='none' stroke='#6B5D4A' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 15'/><path d='${lit}' fill='none' stroke='#C9A063' stroke-width='5' stroke-linecap='round'/></svg>`;
-    return `<div class="pthw"><div class="pth" style="height:${ROW * list.length}rpx"><div class="pth-line" style="width:${W}rpx;height:${ROW * list.length}rpx;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;)"></div>`
+    const st = PRAC.courseState(done, 'today', list.length), geo = PRAC.pathGeo(list.length, done), pt = (i) => geo.pts[i];
+    return `<div class="pthw"><div class="pth" style="height:${geo.h}rpx">` + geo.dots.map((d) => `<div class="pth-d ${d.on ? 'on' : ''}" style="left:${d.x}rpx;top:${d.y}rpx"></div>`).join('')
       + list.map((ss, i) => { const [x, y] = pt(i), state = st.states[i], h = ss.hue, on = state === 'done' || state === 'today';
         const tag = state === 'done' ? (isCare ? '读过了' : '做过了') : state === 'today' ? '今天这一节' : state === 'tomorrow' ? '明天' : '';
         return `<div class="pth-n ${state}" style="top:${y}rpx"><div class="pth-dot" style="left:${x}rpx;${on ? `background:radial-gradient(circle at 36% 30%, hsl(${h},72%,84%) 0%, hsl(${h},52%,60%) 44%, hsl(${h},42%,32%) 100%);box-shadow:0 0 26rpx hsla(${h},70%,66%,.5)` : ''}"></div>`

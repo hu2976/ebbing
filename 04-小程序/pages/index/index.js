@@ -397,7 +397,10 @@ Page({
        回到根屏要把它收起来，那一下的 leave 是我们自己触发的，不算用户按返回。 */
     if (s.root && this.data.pc) this._pcSelf = true;
     if (!s.root) this._pcSelf = false;   // 万一那次 leave 没来，别把下一次真的返回吞掉
-    this.setData({ blocks, root: !!s.root, pc: !s.root, pick: null, slipOpen: false, star: null,
+    /* 换屏回到顶上。最外层现在是 scroll-view（见 index.wxml 顶上的说明），pageScrollTo 管不到它；
+       scroll-top 写同一个值不会触发，所以在 0 和 1 之间来回换。 */
+    this._st = this._st ? 0 : 1;
+    this.setData({ st: this._st, blocks, root: !!s.root, pc: !s.root, pick: null, slipOpen: false, star: null,
                    seq: this.data.seq ? 0 : 1, dir, backLabel,
                    tideMode, fold, foldLabel, moreOpen: false, sid: this.cur }, () => {
       if (tideMode) this.startTide(tideMode);
@@ -592,21 +595,13 @@ Page({
         return { k, kind: pk.kind, idx: pk.idx, kick: PRAC.KICK[pk.kind], title: ss.title, mins: PRAC.mins(ss), lead: ss.lead };
       }
       /* 一条路，八个点，一天一节。a[0] 是哪一门课：course（本人）/ care（照护者）。
-         坐标单位是 rpx：一节占 ROW 高，点在左边一条 220 宽的带子里左右摆，曲线是一张等大的 SVG 背景。 */
+         几何在 PRAC.pathGeo（单位 rpx）：点和点之间是一串小圆点，不用图。 */
       case 'path': {
         const which = a[0], isCare = which === 'care';
         const list = isCare ? CARE.LESSONS : PRAC.POOL.course;
         const done = !this.courseDone ? {} : isCare ? this.careDone() : this.courseDone();   // chk 用假 this 调 prep
         const st = PRAC.courseState(done, LOGD.dayKey(), list.length);
-        const ROW = 176, W = 220, xs = [70, 150];
-        const pt = (i) => [xs[i % 2], ROW * i + ROW / 2];
-        const seg = (i) => { const [x0, y0] = pt(i), [x1, y1] = pt(i + 1);
-          return `M${x0} ${y0} C${x0} ${y0 + ROW * 0.55} ${x1} ${y1 - ROW * 0.55} ${x1} ${y1}`; };
-        let dim = '', lit = '';
-        for (let i = 0; i < list.length - 1; i++) (done[i] && done[i + 1] ? (lit += seg(i)) : (dim += seg(i)));
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${ROW * list.length}'>`
-          + `<path d='${dim}' fill='none' stroke='#6B5D4A' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 15'/>`
-          + `<path d='${lit}' fill='none' stroke='#C9A063' stroke-width='5' stroke-linecap='round'/></svg>`;
+        const geo = PRAC.pathGeo(list.length, done), pt = (i) => geo.pts[i];
         const nodes = list.map((ss, i) => {
           const [x, y] = pt(i), state = st.states[i], h = ss.hue;
           return { i, x, y, state, title: ss.title, topic: ss.topic, no: '第' + PRAC.CN[i + 1] + '节',
@@ -615,8 +610,7 @@ Page({
             bead: `radial-gradient(circle at 36% 30%, hsl(${h},72%,84%) 0%, hsl(${h},52%,60%) 44%, hsl(${h},42%,32%) 100%)`,
             glow: `0 0 26rpx hsla(${h},70%,66%,.5)` };
         });
-        return { k, which, nodes, h: ROW * list.length, w: W,
-          svg: 'data:image/svg+xml,' + encodeURIComponent(svg),
+        return { k, which, nodes, h: geo.h, dots: geo.dots,
           note: st.all ? (isCare ? '八节都读过了。哪一节都可以回去再读。' : '八节都做过一遍了。哪一节都可以回去再做。') : '' };
       }
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
@@ -943,7 +937,8 @@ Page({
   /* 课程：读完三段，进到跟着做的那一屏 */
   pracGo() {
     const bi = this.data.blocks.findIndex((b) => b.k === 'practice');
-    if (bi >= 0) this.setData({ [`blocks[${bi}].ready`]: true });
+    this._st = this._st ? 0 : 1;
+    if (bi >= 0) this.setData({ [`blocks[${bi}].ready`]: true, st: this._st });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   courseDone() { return wx.getStorageSync('course') || {}; },

@@ -2521,3 +2521,9 @@ page, .view{
 /* 八节课的圆用暖色，和短练习的绿、放松的棕、一口水的蓝分开 */
 .pr-orb.course{ background: radial-gradient(circle at 38% 32%, #E6C08F 0%, #B5804F 46%, #5E3D28 100%);
   box-shadow: 0 0 0 20rpx rgba(201,160,99,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
+
+/* 最外层自己滚（scroll-view）。高度钉成一屏，内容长了在里面滚 */
+.view{ height: 100vh; width: 100%; box-sizing: border-box; }
+/* 路上点和点之间的小圆点 */
+.pth-d{ position: absolute; width: 8rpx; height: 8rpx; margin: -4rpx 0 0 -4rpx; border-radius: 50%; background: #5F5343; }
+.pth-d.on{ width: 10rpx; height: 10rpx; margin: -5rpx 0 0 -5rpx; background: #C9A063; box-shadow: 0 0 10rpx rgba(201,160,99,.5); }

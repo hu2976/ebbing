@@ -582,7 +582,28 @@ function courseState(done, today, n) {
     states: Array.from({ length: n }, (_, i) => (done[i] ? 'done' : i === next ? (doneToday ? 'tomorrow' : 'today') : 'later')) };
 }
 
-module.exports = { POOL, KICK, CN, total, mins, segCount, at, todayPick, courseState };
+/* 路的几何，单位 rpx。一节占 ROW 高，点在左边一条 W 宽的带子里左右摆。
+   点和点之间不画线，放一串小圆点（沿一条 S 形曲线取点）——
+   第一版用 SVG 当背景图画曲线，电脑上有、安卓真机上整条不显示；小圆点就是普通 view，哪儿都能画。
+   两头都做过的那一段是亮的。index.js 和 shot.mjs 都调这里，两边不会画成两样。 */
+function pathGeo(n, done) {
+  const ROW = 176, W = 220, xs = [70, 150], PER = 9;
+  const pts = Array.from({ length: n }, (_, i) => [xs[i % 2], ROW * i + ROW / 2]);
+  const dots = [];
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], c = ROW * 0.55, on = !!(done[i] && done[i + 1]);
+    for (let k = 1; k <= PER; k++) {
+      const t = k / (PER + 1), u = 1 - t;
+      /* 三次贝塞尔，两个控制点分别在起点正下方和终点正上方 */
+      const x = u * u * u * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x1 + t * t * t * x1;
+      const y = u * u * u * y0 + 3 * u * u * t * (y0 + c) + 3 * u * t * t * (y1 - c) + t * t * t * y1;
+      dots.push({ x: Math.round(x), y: Math.round(y), on });
+    }
+  }
+  return { pts, dots, h: ROW * n, w: W };
+}
+
+module.exports = { POOL, KICK, CN, total, mins, segCount, at, todayPick, courseState, pathGeo };
 
 /* 自检：node data/practice.js */
 if (require.main === module) {
@@ -613,5 +634,7 @@ if (require.main === module) {
   assert.deepStrictEqual(courseState({ 0: 'c' }, 'd', 3).states, ['done', 'today', 'later']);
   assert(courseState({ 0: 'a', 1: 'b', 2: 'c' }, 'd', 3).all);
   assert.strictEqual(todayPick(0, true).kind, 'medit');
+  { const g = pathGeo(8, { 0: 'a', 1: 'b' }); assert.strictEqual(g.dots.length, 63); assert(g.dots[0].on && !g.dots[9].on);
+    assert(g.dots.every((d, i) => i % 9 === 0 || d.y > g.dots[i - 1].y)); }
   console.log('practice ok');
 }
