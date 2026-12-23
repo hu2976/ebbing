@@ -95,6 +95,20 @@ function patient(SCREENS) {
  } };
  });
 
+ /* 陪伴的八节课：也挂到「为了一个我在意的人」这条路上。
+     2026-12-23 她在手机上找不到入口——八节课原来只在独立的照护者端里（启动参数 role=care 才进得去），
+     而正常打开小程序、选「为了一个我在意的人」的人走的是 worry 这一支，根本碰不到。
+     和反应卡同一个道理：这是内容不是用户数据，这条路上只有照护者，本人那边的首页没有任何入口通到这里。 */
+ const CARE = require('./care.js');
+ SCREENS['care-path'] = { back: 'worry', body: CARE.SCREENS['care-path'].body };
+ CARE.LESSONS.forEach((L, i) => { SCREENS['cl-' + i] = CARE.SCREENS['cl-' + i]; });
+ const worryBody = SCREENS['worry'].body;
+ SCREENS['worry'] = { ...SCREENS['worry'], body: () => {
+ const b = worryBody(), at = b.findIndex((x) => x[0] === 'q');
+ b.splice(at < 0 ? b.length : at, 0, T('q', '陪伴的八节课：具体怎么说、怎么做', 'care-path'));
+ return b;
+ } };
+
  /* 七张反应卡。worry 分支这条路上只有照护者，所以这一端也挂 */
  R7.mount(SCREENS, T, {
  prefix: 'w-', indexId: 'w-react', back: 'worry', redTo: 'sos',
