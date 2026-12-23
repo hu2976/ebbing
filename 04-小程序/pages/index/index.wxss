@@ -2421,3 +2421,78 @@ page, .view{
 .prl-i.sip .prl-dot{ background: radial-gradient(circle at 38% 32%, #8FA6C4, #2A3A58); }
 .prl-t{ flex: 1; font-size: 33rpx; font-weight: 700; color: #EDE6D6; }
 .prl-m{ font-size: 26rpx; color: #9A8F7D; }
+
+/* ══════════════════════════════════════════════════════════════════
+   2026-12-23 · 练习入口重做 + 滋味墙有图 + 课程阅读页
+   她的原话：「顶部留一个框框是每天的跟随练习，下面是一个路程的感觉，
+   就是一个曲线上面有几个点位，然后每天一节课」「纵览食物卡那块食物小图片没有了」
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 滋味墙：一张 = 小图 + 名字 + 日期。和点进去那张牌是同一幅画 ── */
+.spine{ display: block; height: auto; padding: 0; background: none; box-shadow: none; border-radius: 0;
+  opacity: .46; transform: none !important; }
+.spine.on{ opacity: 1; }
+.spine::before{ display: none; }
+.spine.out{ height: auto; box-shadow: none; }
+.sart{ width: 100%; padding-top: 75%; border-radius: 16rpx; background-size: cover; background-position: center;
+  background-color: #241D17; box-shadow: 0 12rpx 22rpx -12rpx rgba(0,0,0,.8); }
+.spine.out .sart{ box-shadow: 0 0 0 3rpx #C9A063, 0 12rpx 22rpx -12rpx rgba(0,0,0,.8); }
+.sf{ display: block; font-family: "FD","TC",sans-serif; font-weight: 400; font-size: 36rpx; letter-spacing: 0;
+  color: #EDE6D6; margin-top: 12rpx; line-height: 1.2; }
+.sd{ display: block; font-family: "TC",sans-serif; font-size: 20rpx; letter-spacing: .04em; color: #8A7F6E; margin-top: 4rpx; }
+.srow{ margin-bottom: 34rpx; }
+
+/* ── 今天跟着做：一格 ── */
+.tdy{ margin-top: 34rpx; padding: 30rpx 32rpx 34rpx; border-radius: 30rpx;
+  background: linear-gradient(160deg, #2A221A 0%, #1F1914 100%); border: 2rpx solid #43382C; }
+.tdy-top{ display: flex; justify-content: space-between; align-items: baseline; }
+.tdy-k{ font-size: 22rpx; letter-spacing: .3em; color: #C9A063; }
+.tdy-m{ font-size: 23rpx; color: #9A8F7D; }
+.tdy-row{ display: flex; align-items: center; margin-top: 26rpx; }
+.tdy-orb{ flex: none; width: 108rpx; height: 108rpx; border-radius: 50%; margin-right: 28rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 38% 32%, #E0B98A 0%, #B07A4E 46%, #5E3D28 100%);
+  box-shadow: 0 0 34rpx rgba(201,160,99,.28); }
+.tdy.medit .tdy-orb{ background: radial-gradient(circle at 38% 32%, #C7A777 0%, #8C6C42 46%, #4E3B24 100%); }
+.tdy.sip .tdy-orb{ background: radial-gradient(circle at 38% 32%, #8FA6C4 0%, #4E6890 46%, #2A3A58 100%); box-shadow: 0 0 34rpx rgba(110,140,190,.28); }
+.tdy-orb text{ font-size: 34rpx; color: #FBF4E6; margin-left: 6rpx; }
+.tdy-tx{ flex: 1; min-width: 0; }
+.tdy-t{ display: block; font-size: 40rpx; font-weight: 700; color: #F2EBDC; letter-spacing: -.06em; }
+.tdy-l{ display: block; font-size: 25rpx; line-height: 1.7; color: #B4A996; margin-top: 10rpx; }
+
+/* ── 路 ── */
+.pthw{ margin-top: 8rpx; }
+.pth{ position: relative; }
+.pth-line{ position: absolute; left: 0; top: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+.pth-n{ position: absolute; left: 0; right: 0; height: 0; }
+.pth-dot{ position: absolute; top: 0; width: 44rpx; height: 44rpx; margin: -22rpx 0 0 -22rpx; border-radius: 50%;
+  background: #17120E; border: 4rpx solid #5C5042; box-sizing: border-box; }
+.pth-n.done .pth-dot{ width: 56rpx; height: 56rpx; margin: -28rpx 0 0 -28rpx; border: none; }
+.pth-n.today .pth-dot{ width: 76rpx; height: 76rpx; margin: -38rpx 0 0 -38rpx; border: none;
+  animation: pthPulse 3.2s ease-in-out infinite; }
+.pth-n.today .pth-dot::after{ content: ""; position: absolute; left: -12rpx; top: -12rpx; right: -12rpx; bottom: -12rpx;
+  border-radius: 50%; border: 3rpx solid rgba(201,160,99,.7); }
+@keyframes pthPulse{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.08); } }
+.pth-tx{ position: absolute; left: 236rpx; right: 0; top: -62rpx; height: 124rpx;
+  display: flex; flex-direction: column; justify-content: center; }
+.pth-no{ font-size: 21rpx; letter-spacing: .18em; color: #8A7F6E; }
+.pth-tag{ color: #C9A063; letter-spacing: .06em; }
+.pth-t{ font-size: 35rpx; font-weight: 700; color: #B9AE9B; margin-top: 6rpx; letter-spacing: -.06em; }
+.pth-s{ font-size: 24rpx; color: #7D7363; margin-top: 6rpx; }
+.pth-n.done .pth-t{ color: #DDD3C0; }
+.pth-n.today .pth-t{ color: #F6EFDF; font-size: 40rpx; }
+.pth-n.today .pth-s{ color: #B4A996; }
+.pth-note{ font-size: 26rpx; line-height: 1.8; color: #B4A996; margin-top: 10rpx; }
+
+/* ── 课程：先读三段 ── */
+.pr-read{ margin-top: 40rpx; }
+.pr-rp{ font-size: 31rpx; line-height: 1.95; color: #DDD3C0; text-align: justify; margin-bottom: 30rpx; }
+.pr-rp:first-child{ color: #F2EBDC; }
+.pr-card.prep{ margin-top: 20rpx; border-left: 6rpx solid #C9A063; }
+.pr-card.carry{ margin-top: 24rpx; background: #2A2219; border-color: #4A3D2C; }
+.pr-gm.dark{ color: #4A3A22; }
+.pr-say{ min-height: 210rpx; }
+.pr-sub{ line-height: 1.8; }
+
+/* ── 出处：一行小字 ── */
+.s-src{ font-size: 22rpx; line-height: 1.7; color: #7D7363; margin-top: 30rpx; }

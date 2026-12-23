@@ -97,8 +97,9 @@
                 class="spine {{x.on ? 'on' : ''}} {{x.today ? 'out' : ''}}"
                 style="--deep:{{x.deep}};--lit:{{x.lit}}"
                 hover-class="tap" data-day="{{x.day}}" bindtap="tapWall">
-            <text class="sd">{{x.md}}</text>
+            <view wx:if="{{x.art}}" class="sart" style="background-image:url('{{x.art}}')"></view>
             <text class="sf">{{x.food}}</text>
+            <text class="sd">{{x.md}}</text>
           </view>
         </view>
         <view class="sboard"></view>
@@ -188,6 +189,7 @@
     <view wx:elif="{{b.k==='bbig'}}" class="s-b big" hover-class="tap"
           data-id="{{b.go}}" bindtap="go">{{b.t}}</view>
 
+    <view wx:elif="{{b.k==='src'}}" class="s-src">{{b.t}}</view>
     <view wx:elif="{{b.k==='row'}}" class="s-row">
       <text class="rk">{{b.t}}</text><text wx:if="{{b.v}}" class="rv">{{b.v}}</text>
     </view>
@@ -323,6 +325,36 @@
       <text class="past-t">{{b.t}}</text>
     </view>
 
+    <!-- 今天跟着做的一节短练习。一格，点了就做 -->
+    <view wx:elif="{{b.k==='today'}}" class="tdy {{b.kind}}" hover-class="tap"
+          data-kind="{{b.kind}}" data-idx="{{b.idx}}" bindtap="pracPick">
+      <view class="tdy-top"><text class="tdy-k">今天跟着做</text><text class="tdy-m">{{b.kick}} · {{b.mins}}</text></view>
+      <view class="tdy-row">
+        <view class="tdy-orb"><text>▶</text></view>
+        <view class="tdy-tx">
+          <text class="tdy-t">{{b.title}}</text>
+          <text class="tdy-l">{{b.lead}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 一条路，八个点。曲线是一张 SVG 背景，点和字是普通 view，按 rpx 坐标放上去 -->
+    <view wx:elif="{{b.k==='path'}}" class="pthw">
+     <view class="pth" style="height:{{b.h}}rpx">
+      <view class="pth-line" style="width:{{b.w}}rpx;height:{{b.h}}rpx;background-image:url(&quot;{{b.svg}}&quot;)"></view>
+      <view wx:for="{{b.nodes}}" wx:for-item="n" wx:key="i" class="pth-n {{n.state}}" hover-class="tap"
+            style="top:{{n.y}}rpx" data-which="{{b.which}}" data-i="{{n.i}}" bindtap="pathPick">
+        <view class="pth-dot" style="left:{{n.x}}rpx;{{n.state === 'later' || n.state === 'tomorrow' ? '' : 'background:' + n.bead + ';box-shadow:' + n.glow}}"></view>
+        <view class="pth-tx">
+          <text class="pth-no">{{n.no}}<text wx:if="{{n.tag}}" class="pth-tag"> · {{n.tag}}</text></text>
+          <text class="pth-t">{{n.title}}</text>
+          <text class="pth-s">{{n.topic}}<text wx:if="{{n.mins}}"> · {{n.mins}}</text></text>
+        </view>
+      </view>
+     </view>
+     <view wx:if="{{b.note}}" class="pth-note">{{b.note}}</view>
+    </view>
+
     <!-- 练习列表：有哪几节、各多久，点哪节做哪节 -->
     <view wx:elif="{{b.k==='praclist'}}" class="prl">
       <block wx:for="{{b.groups}}" wx:for-item="g" wx:key="kind">
@@ -338,8 +370,20 @@
 
     <!-- 跟着做的练习：正念 / 放松 / 一口水。屏幕按秒带着走，做完说这一节在练什么 -->
     <view wx:elif="{{b.k==='practice'}}" class="prac">
-      <block wx:if="{{!b.done}}">
-        <view class="pr-kick">{{b.kick}} · 今天这一节</view>
+      <block wx:if="{{!b.done && !b.ready}}">
+        <view class="pr-kick">{{b.kick}}</view>
+        <view class="pr-title">{{b.title}}</view>
+        <view class="pr-read">
+          <view wx:for="{{b.read}}" wx:for-item="x" wx:key="*this" class="pr-rp">{{x}}</view>
+        </view>
+        <view wx:if="{{b.prep}}" class="pr-card prep">
+          <view class="pr-ch">先准备</view>
+          <view class="pr-cp">{{b.prep}}</view>
+        </view>
+        <view class="pr-go solid" hover-class="tap" bindtap="pracGo">读完了，跟着做<text class="pr-gm dark">{{b.mins}}</text></view>
+      </block>
+      <block wx:elif="{{!b.done}}">
+        <view class="pr-kick">{{b.kick}}</view>
         <view class="pr-title">{{b.title}}</view>
         <view class="pr-sub">{{b.sub}}</view>
         <view class="pr-orbw" bindtap="pracTap">
@@ -368,7 +412,12 @@
           <view class="pr-cp">{{b.why}}</view>
           <view class="pr-src">{{b.src}}</view>
         </view>
-        <view class="pr-go solid" hover-class="tap" bindtap="pracLog">记一个词</view>
+        <view wx:if="{{b.carry}}" class="pr-card carry">
+          <view class="pr-ch">今天带着走</view>
+          <view class="pr-cp">{{b.carry}}</view>
+        </view>
+        <view wx:if="{{b.carry}}" class="pr-go solid" hover-class="tap" bindtap="pracBack">回到路上</view>
+        <view class="pr-go {{b.carry ? '' : 'solid'}}" hover-class="tap" bindtap="pracLog">记一个词</view>
         <view wx:if="{{b.more}}" class="pr-go" hover-class="tap" data-kind="{{b.kind}}" bindtap="pracMore">再来一节<text class="pr-gm">{{b.more}} · {{b.moreMin}}</text></view>
       </block>
     </view>

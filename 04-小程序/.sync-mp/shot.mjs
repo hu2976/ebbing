@@ -126,21 +126,48 @@ const RENDER = {
   praclist:() => '<div class="prl">' + ['mind', 'medit', 'sip'].map((kind) => `<div class="prl-k">${PRAC.KICK[kind]}</div>`
     + PRAC.POOL[kind].map((ss) => `<div class="prl-i ${kind}"><div class="prl-dot"></div><text class="prl-t">${esc(ss.title)}</text><text class="prl-m">${PRAC.mins(ss)}</text></div>`).join('')).join('') + '</div>',
   /* 跟着做的练习。量进行到一半的样子（那是最高的状态）；SHOT_DONE=1 量做完那一屏。 */
+  /* 跟着做的练习。量进行到一半的样子（那是最高的状态）；SHOT_DONE=1 量做完那一屏；
+     课程默认量「先读三段」那一屏，SHOT_GO=1 量跟着做那一屏。 */
   practice:(b) => {
-    const pool = PRAC.POOL[b[1]], ss = pool[Number(process.env.SHOT_IDX || 0) % pool.length];
+    const kind = b[1], pool = PRAC.POOL[kind], idx = Number(process.env.SHOT_IDX || 0) % pool.length, ss = pool[idx], isC = kind === 'course';
+    const kick = isC ? `第${PRAC.CN[idx + 1]}节 · ${ss.topic}` : `${PRAC.KICK[kind]} · ${PRAC.mins(ss)}`;
     if (process.env.SHOT_DONE) return `<div class="prac"><div class="pr-title end">${PRAC.mins(ss)}到了。</div>`
       + '<div class="pr-lead">中间走神了几次，都算做完。</div><div class="pr-card"><div class="pr-ch">这一节在练什么</div>'
       + `<div class="pr-cp">${esc(ss.why)}</div><div class="pr-src">${esc(ss.src)}</div></div>`
-      + '<div class="pr-go solid">记一个词</div><div class="pr-go">再来一节</div></div>';
+      + (isC ? `<div class="pr-card carry"><div class="pr-ch">今天带着走</div><div class="pr-cp">${esc(ss.carry)}</div></div><div class="pr-go solid">回到路上</div><div class="pr-go">记一个词</div></div>`
+             : '<div class="pr-go solid">记一个词</div><div class="pr-go">再来一节</div></div>');
+    if (isC && !process.env.SHOT_GO) return `<div class="prac"><div class="pr-kick">${esc(kick)}</div><div class="pr-title">${esc(ss.title)}</div>`
+      + '<div class="pr-read">' + ss.read.map((x) => `<div class="pr-rp">${esc(x)}</div>`).join('') + '</div>'
+      + (ss.prep ? `<div class="pr-card prep"><div class="pr-ch">先准备</div><div class="pr-cp">${esc(ss.prep)}</div></div>` : '')
+      + `<div class="pr-go solid">读完了，跟着做<text class="pr-gm dark">${PRAC.mins(ss)}</text></div></div>`;
     const t = Math.floor(PRAC.total(ss) * 0.42), f = PRAC.at(ss, t);
-    return `<div class="prac"><div class="pr-kick">${PRAC.KICK[b[1]]} · 今天这一节</div><div class="pr-title">${esc(ss.title)}</div>`
-      + `<div class="pr-sub">分${'零一两三四五'[ss.segs.length]}段，共${PRAC.mins(ss)}。跟着屏幕走就行。</div>`
+    return `<div class="prac"><div class="pr-kick">${esc(kick)}</div><div class="pr-title">${esc(ss.title)}</div>`
+      + `<div class="pr-sub">${esc(isC ? PRAC.segCount(ss) + '，共' + PRAC.mins(ss) + '。跟着屏幕走，一句停十来秒。' : ss.lead)}</div>`
       + `<div class="pr-orbw"><div class="pr-ring" style="background:conic-gradient(#C9A063 ${f.deg}deg,#3A3128 0)"></div><div class="pr-hole"></div>`
-      + `<div class="pr-orb ${b[1]} ${f.big ? 'big' : ''}"><text>${f.cue}</text></div></div>`
+      + `<div class="pr-orb ${kind} ${f.big ? 'big' : ''}"><text>${f.cue}</text></div></div>`
       + `<div class="pr-now">${esc(f.segName)}<text class="pr-left">${f.left}</text></div><div class="pr-say">${esc(f.say)}</div>`
       + '<div class="pr-segs">' + ss.segs.map((g, i) => `<div class="pr-seg ${i <= f.seg ? 'on' : ''}"><div class="pr-bar"><div class="pr-fill" style="width:${i < f.seg ? 100 : i === f.seg ? f.segPct : 0}%"></div></div><text>${esc(g.name)}</text></div>`).join('')
       + '</div><div class="pr-go">暂停</div></div>';
   },
+  today:() => { const pk = PRAC.todayPick(3, false), ss = PRAC.POOL[pk.kind][pk.idx];
+    return `<div class="tdy ${pk.kind}"><div class="tdy-top"><text class="tdy-k">今天跟着做</text><text class="tdy-m">${PRAC.KICK[pk.kind]} · ${PRAC.mins(ss)}</text></div>`
+      + `<div class="tdy-row"><div class="tdy-orb"><text>▶</text></div><div class="tdy-tx"><text class="tdy-t">${esc(ss.title)}</text><text class="tdy-l">${esc(ss.lead)}</text></div></div></div>`; },
+  /* 路：和 index.js 的 case 'path' 同一套几何。SHOT_PATH=3 表示前三节做过了 */
+  path:(b) => {
+    const isCare = b[1] === 'care', list = isCare ? require(R + '/data/care.js').LESSONS : PRAC.POOL.course;
+    const nd = Number(process.env.SHOT_PATH ?? 2), done = {}; for (let i = 0; i < nd; i++) done[i] = 'x';
+    const st = PRAC.courseState(done, 'today', list.length), ROW = 176, W = 220, xs = [70, 150];
+    const pt = (i) => [xs[i % 2], ROW * i + ROW / 2];
+    const seg = (i) => { const [x0, y0] = pt(i), [x1, y1] = pt(i + 1); return `M${x0} ${y0} C${x0} ${y0 + ROW * 0.55} ${x1} ${y1 - ROW * 0.55} ${x1} ${y1}`; };
+    let dim = '', lit = ''; for (let i = 0; i < list.length - 1; i++) (done[i] && done[i + 1] ? (lit += seg(i)) : (dim += seg(i)));
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${ROW * list.length}'><path d='${dim}' fill='none' stroke='#6B5D4A' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 15'/><path d='${lit}' fill='none' stroke='#C9A063' stroke-width='5' stroke-linecap='round'/></svg>`;
+    return `<div class="pthw"><div class="pth" style="height:${ROW * list.length}rpx"><div class="pth-line" style="width:${W}rpx;height:${ROW * list.length}rpx;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;)"></div>`
+      + list.map((ss, i) => { const [x, y] = pt(i), state = st.states[i], h = ss.hue, on = state === 'done' || state === 'today';
+        const tag = state === 'done' ? (isCare ? '读过了' : '做过了') : state === 'today' ? '今天这一节' : state === 'tomorrow' ? '明天' : '';
+        return `<div class="pth-n ${state}" style="top:${y}rpx"><div class="pth-dot" style="left:${x}rpx;${on ? `background:radial-gradient(circle at 36% 30%, hsl(${h},72%,84%) 0%, hsl(${h},52%,60%) 44%, hsl(${h},42%,32%) 100%);box-shadow:0 0 26rpx hsla(${h},70%,66%,.5)` : ''}"></div>`
+          + `<div class="pth-tx"><text class="pth-no">第${PRAC.CN[i + 1]}节${tag ? `<text class="pth-tag"> · ${tag}</text>` : ''}</text><text class="pth-t">${esc(ss.title)}</text><text class="pth-s">${esc(ss.topic)}${isCare ? '' : ' · ' + PRAC.mins(ss)}</text></div></div>`; }).join('')
+      + '</div></div>'; },
+  src:(b) => `<div class="s-src">${esc(b[1])}</div>`,
   /* 别人写的。截图按两条量——种子里大多数食物是一到两条。 */
   others:(b) => '<div class="oth">' + (b[1] || [
     ['3 月 12 日','皮上有一块黑的。中间那口是化的。'],
@@ -219,7 +246,7 @@ const RENDER = {
     for (let i = 0; i < items.length; i += 3) {
       out += '<div class="srow">' + items.slice(i, i + 3).map((x) =>
         `<div class="spine ${x.on ? 'on' : ''} ${x.today ? 'out' : ''}" style="--deep:${x.deep};--lit:${x.lit}">`
-        + `<span class="sd">${x.md}</span><span class="sf">${x.food}</span></div>`).join('')
+        + `<div class="sart" style="background-image:url('${require(R + '/data/art-thumb.js')[x.food] || ''}')"></div><span class="sf">${x.food}</span><span class="sd">${x.md}</span></div>`).join('')
         + '</div><div class="sboard"></div>';
     }
     return out + '</div>';
@@ -439,7 +466,7 @@ const shown = { length: built.n };
 
 /* charset 必须声明：file:// 下 Chrome 不猜 UTF-8，中文会变乱码，
    而乱码字符宽度不同 → 换行数不同 → 量出来的高度是错的 */
-const html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>${process.env.SHOT_FONT || ''}
+let html = `<meta charset="utf-8"><meta name=viewport content="width=${W}"><style>${process.env.SHOT_FONT || ''}
 html,body{margin:0} ${css}
 #vp{width:${W}px}
 /* ⚠️ 截图窗口是 H×1.6（要截到线以下那截），于是 100vh 也跟着变成 1.6 倍，
@@ -454,6 +481,7 @@ html,body{margin:0} ${css}
   font:11px/1.4 -apple-system,sans-serif;color:#CB7E62}
 </style><div id=vp>${screen(id)}</div><div class="vpline"></div>`;
 
+html = rpx2px(html);   // 块里内联的 rpx（路的高度、点的坐标）也要折
 const out = R + '/.sync-mp/out';
 fs.mkdirSync(out, { recursive: true });
 const page = `${out}/${id}-${clock}.html`;

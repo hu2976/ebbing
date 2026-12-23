@@ -46,11 +46,21 @@ function patient(SCREENS) {
      原型里这三屏还是旧的「播放键 + 四句引导词」，这里覆盖掉。 */
  /* 「一起正念」那屏改成练习列表（2026-12-22 她定的）。原来是 17:00 / 20:30 / 22:30 三场「一起」，
      但第一版没有在场人数，「一起」只剩一张时间表。现在说的和做的对得上：有哪几节、各多久，点哪节做哪节。 */
+ /* 2026-12-23 再改：她要「顶部一个框是每天的跟随练习，下面是一条路，曲线上几个点位，一天一节课」。
+     所以这屏 = 今天那一节短练习（today）+ 八节课的路（path）。短练习的全表挪到 prac-all。 */
  SCREENS['group'] = { sid: 's-group', back: 'home', body: () => [
  T('h', '跟着做一节。'),
+ T('today'),
+ T('ti', '八节课 · 一天一节'),
+ T('path', 'course'),
+ T('q', '只想做一节短的', 'prac-all'),
+ ] };
+ SCREENS['prac-all'] = { back: 'group', body: () => [
+ T('h', '短的练习。'),
  T('s', '每节两三分钟，屏幕带着走。点哪节做哪节。'),
  T('praclist'),
  ] };
+ SCREENS['course'] = { back: 'group', body: () => [T('practice', 'course')] };
  SCREENS['mind'] = { sid: 's-mind', back: 'group', body: () => [T('practice', 'mind')] };
  SCREENS['medit'] = { sid: 's-medit', back: 'group', body: () => [T('practice', 'medit')] };
  SCREENS['sip'] = { sid: 's-sip', back: 'home', body: () => [T('practice', 'sip')] };

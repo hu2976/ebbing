@@ -28,3 +28,15 @@ for p in range(N):
 open(os.path.join(R, 'data', 'art-index.js'), 'w', encoding='utf8').write(
     '/* 由 .sync-mp/art-build.py 生成：食物名 → 在第几个分包 */\nmodule.exports = ' + json.dumps(idx, ensure_ascii=False) + ';\n')
 assert len(idx) == len(ks), '有重名食物'
+
+# 「这些天的滋味」那面墙用的小图。一屏最多六十张，等分包异步到、再一张张塞进去太慢，
+# 所以另压一份 200×150 的放主包，同步就能拿到。
+th = {}
+for k in ks:
+    b = io.BytesIO()
+    Image.open(os.path.join(SRC, k + '.png')).convert('RGB').resize((200, 150), Image.LANCZOS).save(b, 'WEBP', quality=58)
+    th[names[k]] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+js = '/* 由 .sync-mp/art-build.py 生成，不要手改。滋味卡小图，主包 */\nmodule.exports = ' + json.dumps(th, ensure_ascii=False, indent=0) + ';\n'
+open(os.path.join(R, 'data', 'art-thumb.js'), 'w', encoding='utf8').write(js)
+print('art-thumb', len(th), '张', len(js) // 1024, 'KB')
+

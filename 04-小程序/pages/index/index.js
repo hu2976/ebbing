@@ -12,6 +12,7 @@ const R7 = require('../../data/react7.js');     // 七张反应卡，两端共�
 const ADV = require('../../data/advice.js');    // 按选项组合给建议（gate 七种 / two 两支）
 const RUNTIME = require('../../data/runtime-screens.js');   // 运行时挂载的那些屏
 const MY = require('../../data/mytaste.js');
+const THUMB = require('../../data/art-thumb.js');   // 滋味墙用的小图，主包里，同步
 const ART = require('../../data/art.js');   // 滋味插画：位图在分包里，异步到
 
 /* 装订侧那行竖排日期。用汉字数字——竖排里阿拉伯数字会各自转 90 度，
@@ -315,6 +316,9 @@ Page({
   draw() {
     const s = D.SCREENS[this.cur];
     if (!s) return;
+    /* 照护者的课：点开就算读过，记哪一天 */
+    const cl = /^cl-(\d)$/.exec(this.cur);
+    if (cl) { const d = this.careDone(); if (!d[cl[1]]) { d[cl[1]] = LOGD.dayKey(); wx.setStorageSync('careCourse', d); } }
     const raw = s.body();
     let blocks = raw.map((b) => this.prep(b)).filter(Boolean);
     /* 数据里自带 tide 的屏（empty）退化成 still，映射表里的三屏各取一态 */
@@ -434,6 +438,7 @@ Page({
       /* 警示块：躯体安全的例外条件。永不折叠、永不截断——它是唯一
          比「一屏装下」优先级更高的东西。照护者端的三张卡在用。 */
       case 'warn': return { k, t: rich(a[0]) };
+      case 'src': return { k, t: a[0] };     // 出处：一行小字，不折叠
       /* 清单：可勾多条。勾选状态存在块上，不落盘——这三条不该被记成一条记录。 */
       case 'checks': return { k, items: a[0].map((t, i) => ({ t, i, on: false })) };
       /* 清单后面那个按钮：勾了任意一条去化验单那屏，都没勾直接进下一餐。 */
@@ -488,7 +493,7 @@ Page({
           const idx = ((DAILY.dayIndex() - diff) % pool.length + pool.length) % pool.length;
           const meals = LOGD.dayMeals(day).filter(Boolean);
           const [deep, lit] = DAILY.cardColor(pool[idx].food);
-          return { day, md: day.slice(5).replace('-', '/'), food: pool[idx].food,
+          return { day, md: day.slice(5).replace('-', '/'), food: pool[idx].food, art: THUMB[pool[idx].food] || '',
             deep, lit, on: meals.length > 0, today: day === base };
         });
         /* 分成一层三张——书架是一层一层的，不是一片网格 */
@@ -564,18 +569,55 @@ Page({
           items: PRAC.POOL[kind].map((ss, idx) => ({ idx, title: ss.title, mins: PRAC.mins(ss) })) })) };
       }
       case 'practice': {
-        const kind = a[0], pool = PRAC.POOL[kind];
-        /* 从练习列表点进来的、或者点过「再来一节」的，就是指定的那一节；否则按天轮换 */
+        const kind = a[0], pool = PRAC.POOL[kind], isC = kind === 'course';
+        /* 从列表或路上点进来的、或者点过「再来一节」的，就是指定的那一节；否则按天轮换 */
         const pin = this._pracIdx && this._pracIdx[kind];
-        const idx = pin !== undefined ? pin : DAILY.dayIndex() % pool.length;
+        const idx = pin !== undefined ? pin : isC ? Math.max(0, PRAC.courseState(this.courseDone ? this.courseDone() : {}, LOGD.dayKey()).next) : DAILY.dayIndex() % pool.length;
         const ss = pool[idx], nx = pool[(idx + 1) % pool.length];
         const f = PRAC.at(ss, 0);
-        return { k, kind, idx, kick: PRAC.KICK[kind], title: ss.title,
-          sub: '分' + '零一两三四五'[ss.segs.length] + '段，共' + PRAC.mins(ss) + '。跟着屏幕走就行。',
+        return { k, kind, idx, title: ss.title,
+          kick: isC ? '第' + PRAC.CN[idx + 1] + '节 · ' + ss.topic : PRAC.KICK[kind] + ' · ' + PRAC.mins(ss),
+          sub: isC ? PRAC.segCount(ss) + '，共' + PRAC.mins(ss) + '。跟着屏幕走，一句停十来秒。' : ss.lead,
+          /* 课程先读三段再做。ready=false 时屏上是那三段；短练习没有这一步 */
+          read: ss.read || null, prep: ss.prep || '', ready: !ss.read, carry: ss.carry || '',
           mins: PRAC.mins(ss), segs: ss.segs.map((g) => ({ name: g.name, pct: 0 })),
           cue: f.cue, big: false, dur: 1, say: f.say, segName: f.segName, left: f.left, deg: 0,
           run: false, t: 0, done: false, sound: this.soundOn ? this.soundOn() : true, why: ss.why, src: ss.src,
-          more: pool.length > 1 ? nx.title : '', moreMin: PRAC.mins(nx) };
+          more: !isC && pool.length > 1 ? nx.title : '', moreMin: PRAC.mins(nx) };
+      }
+      /* 顶上那一格：今天跟着做的一节短练习，按天轮 */
+      case 'today': {
+        const h = new Date().getHours(), night = h >= 21 || h < 5;
+        const pk = PRAC.todayPick(DAILY.dayIndex(), night), ss = PRAC.POOL[pk.kind][pk.idx];
+        return { k, kind: pk.kind, idx: pk.idx, kick: PRAC.KICK[pk.kind], title: ss.title, mins: PRAC.mins(ss), lead: ss.lead };
+      }
+      /* 一条路，八个点，一天一节。a[0] 是哪一门课：course（本人）/ care（照护者）。
+         坐标单位是 rpx：一节占 ROW 高，点在左边一条 220 宽的带子里左右摆，曲线是一张等大的 SVG 背景。 */
+      case 'path': {
+        const which = a[0], isCare = which === 'care';
+        const list = isCare ? CARE.LESSONS : PRAC.POOL.course;
+        const done = !this.courseDone ? {} : isCare ? this.careDone() : this.courseDone();   // chk 用假 this 调 prep
+        const st = PRAC.courseState(done, LOGD.dayKey(), list.length);
+        const ROW = 176, W = 220, xs = [70, 150];
+        const pt = (i) => [xs[i % 2], ROW * i + ROW / 2];
+        const seg = (i) => { const [x0, y0] = pt(i), [x1, y1] = pt(i + 1);
+          return `M${x0} ${y0} C${x0} ${y0 + ROW * 0.55} ${x1} ${y1 - ROW * 0.55} ${x1} ${y1}`; };
+        let dim = '', lit = '';
+        for (let i = 0; i < list.length - 1; i++) (done[i] && done[i + 1] ? (lit += seg(i)) : (dim += seg(i)));
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${ROW * list.length}'>`
+          + `<path d='${dim}' fill='none' stroke='#6B5D4A' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 15'/>`
+          + `<path d='${lit}' fill='none' stroke='#C9A063' stroke-width='5' stroke-linecap='round'/></svg>`;
+        const nodes = list.map((ss, i) => {
+          const [x, y] = pt(i), state = st.states[i], h = ss.hue;
+          return { i, x, y, state, title: ss.title, topic: ss.topic, no: '第' + PRAC.CN[i + 1] + '节',
+            tag: state === 'done' ? (isCare ? '读过了' : '做过了') : state === 'today' ? '今天这一节' : state === 'tomorrow' ? '明天' : '',
+            mins: isCare ? '' : PRAC.mins(ss),
+            bead: `radial-gradient(circle at 36% 30%, hsl(${h},72%,84%) 0%, hsl(${h},52%,60%) 44%, hsl(${h},42%,32%) 100%)`,
+            glow: `0 0 26rpx hsla(${h},70%,66%,.5)` };
+        });
+        return { k, which, nodes, h: ROW * list.length, w: W,
+          svg: 'data:image/svg+xml,' + encodeURIComponent(svg),
+          note: st.all ? (isCare ? '八节都读过了。哪一节都可以回去再读。' : '八节都做过一遍了。哪一节都可以回去再做。') : '' };
       }
       case 'clockbar': return null;   // 时段跟随系统时间，不给用户选
       case 'machine': return { k, month: '一二三四五六七八九十'.split('').concat(['十一','十二'])[new Date().getMonth()] + '月' };
@@ -866,6 +908,10 @@ Page({
     if (f.done) {
       this.pracStop();
       this.setData({ [P + 'done']: true, [P + 'run']: false });
+      if (b.kind === 'course') {            // 做完记一笔：哪一节、哪一天。只记第一次
+        const d = this.courseDone();
+        if (!d[b.idx]) { d[b.idx] = LOGD.dayKey(); wx.setStorageSync('course', d); }
+      }
       this.bell();
       wx.vibrateShort && wx.vibrateShort({ type: 'light', fail: () => {} });
       return;
@@ -894,6 +940,23 @@ Page({
     this._pracIdx[kind] = Number(idx);
     this.pushHistory(kind); this.cur = kind; this.draw();
   },
+  /* 课程：读完三段，进到跟着做的那一屏 */
+  pracGo() {
+    const bi = this.data.blocks.findIndex((b) => b.k === 'practice');
+    if (bi >= 0) this.setData({ [`blocks[${bi}].ready`]: true });
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  courseDone() { return wx.getStorageSync('course') || {}; },
+  careDone() { return wx.getStorageSync('careCourse') || {}; },
+  /* 路上点了一节 */
+  pathPick(e) {
+    const { which, i } = e.currentTarget.dataset;
+    if (which === 'care') { const id = 'cl-' + i; this.pushHistory(id); this.cur = id; this.draw(); return; }
+    this._pracIdx = this._pracIdx || {};
+    this._pracIdx.course = Number(i);
+    this.pushHistory('course'); this.cur = 'course'; this.draw();
+  },
+  pracBack() { this.back(); },
   pracLog() { this.mealIdx = null; this.pushHistory('mood'); this.cur = 'mood'; this.draw(); },
   tapPlay(e) {
     const i = e.currentTarget.dataset.i;
