@@ -2496,3 +2496,28 @@ page, .view{
 
 /* ── 出处：一行小字 ── */
 .s-src{ font-size: 22rpx; line-height: 1.7; color: #7D7363; margin-top: 30rpx; }
+
+/* ══════════════════════════════════════════════════════════════════
+   2026-12-23 · 观感收口
+   首页六格和选词的标签还留着「手账贴纸」那一版的样子：直角、歪一点、细线框。
+   别的地方已经是圆的、暖的（罐子里的珠子、练习的圆、路上的点），这两处就显得硬。
+   ══════════════════════════════════════════════════════════════════ */
+/* 六格 = 六颗珠子的位置。记过的是一颗亮珠子（和罐子里那颗同色），没记的是空圈，下一格是黄铜虚圈 */
+.cells{ gap: 22rpx; margin-top: 18rpx; }
+.cell{ flex: none; width: 58rpx; height: 58rpx; border-radius: 50%; transform: none !important;
+  border: 3rpx solid rgba(233,223,209,.13); background: rgba(233,223,209,.02); box-sizing: border-box; }
+.cell.on{ border: none; background: radial-gradient(circle at 36% 30%, #E4F3EA 0%, #8CC1AA 44%, #2F5547 135%);
+  box-shadow: 0 0 20rpx rgba(140,193,170,.45); }
+.cell.e{ border-style: solid; border-color: rgba(233,223,209,.12); }
+.cell.next{ border-style: dashed; border-color: rgba(201,160,99,.75); }
+
+/* 选词：圆角的词牌，不歪，底色暖一点，字大一点好点中 */
+.words{ gap: 18rpx; margin-top: 20rpx; }
+.word{ border-radius: 999rpx; padding: 16rpx 30rpx; font-size: 31rpx; transform: none !important;
+  border: 2rpx solid #3A3128; background: #211B16; color: #DDD3C0; }
+.word .dot{ width: 14rpx; height: 14rpx; border-radius: 50%; }
+.word.on{ background: #C9A063; border-color: #C9A063; color: #1B1511; }
+
+/* 八节课的圆用暖色，和短练习的绿、放松的棕、一口水的蓝分开 */
+.pr-orb.course{ background: radial-gradient(circle at 38% 32%, #E6C08F 0%, #B5804F 46%, #5E3D28 100%);
+  box-shadow: 0 0 0 20rpx rgba(201,160,99,.10), 0 34rpx 76rpx rgba(0,0,0,.45); }
