@@ -324,7 +324,7 @@ const SCREENS={
  b.push(T('dim','记的是「空 / 孤单 / 羞耻 / 烦 / 紧张」这几个词时才多这一句。依据：负性情绪与内疚在发作前 4 小时上升。'));
  b.push(T('b','cl','去看看','group'));
  }
- b.push(T('q','看看情绪瓶子','bottle'));
+ b.push(T('b','cl','看看情绪瓶子','bottle'));
  return b;
 }},
 

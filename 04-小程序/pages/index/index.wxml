@@ -211,7 +211,7 @@
       <view wx:for="{{b.cells}}" wx:for-item="c" wx:key="i"
             class="cell {{c.on ? 'on' : 'e'}} {{c.next ? 'next' : ''}} {{c.just ? 'just' : ''}}"
             hover-class="tap" data-i="{{c.i}}" bindtap="tapCell"
-            style="{{c.color ? 'background:radial-gradient(circle at 36% 30%, rgba(255,255,255,.8) 0%, ' + c.color + ' 44%, rgba(0,0,0,.42) 135%);box-shadow:0 0 20rpx ' + c.color + '70' : ''}}"></view>
+            style="{{c.color ? 'border-color:' + c.color + ';background:' + c.color + '1F' : ''}}"></view>
     </view>
 
     <!-- 词就是词：颜色只用来认出是哪个词，不用来说它值多少 -->
